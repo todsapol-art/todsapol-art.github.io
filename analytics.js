@@ -19,9 +19,13 @@
       sessionStorage.setItem(activityKey, String(Date.now()));
       return sessionId;
     }
+    var ua = navigator.userAgent || '';
+    var isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var deviceType = isIPad || /tablet|playbook|silk/i.test(ua) ? 'tablet' :
+      /mobile|android|iphone|ipod/i.test(ua) ? 'mobile' : 'desktop';
     var referrerHost = '';
     try { referrerHost = document.referrer ? new URL(document.referrer).hostname : ''; } catch (_) {}
-    var payload = {site_key:siteKey, visitor_id:visitorId, session_id:getSessionId(), page_path:location.pathname, referrer_host:referrerHost};
+    var payload = {site_key:siteKey, visitor_id:visitorId, session_id:getSessionId(), device_type:deviceType, page_path:location.pathname, referrer_host:referrerHost};
     fetch(endpoint, {method:'POST', mode:'cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), keepalive:true}).catch(function(){});
   } catch (_) {}
 })();
