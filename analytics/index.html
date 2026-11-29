@@ -41,7 +41,8 @@ h2{font-size:17px;margin:0 0 14px}.tablewrap{overflow:auto}table{width:100%;bord
 <select id="period"><option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option><option value="all">ทั้งหมด</option></select>
 <button class="primary" id="refresh">รีเฟรชข้อมูล</button>
 </div>
-<div class="notice">อุปกรณ์นี้ถูกตั้งค่าเป็นอุปกรณ์เจ้าของเว็บไซต์ ระบบจะไม่นับการเข้าชมจากเบราว์เซอร์นี้ในทั้ง 4 เว็บไซต์</div>\n<div id="status" class="notice">กำลังโหลดข้อมูล…</div>
+<div class="notice">อุปกรณ์นี้ถูกตั้งค่าเป็นอุปกรณ์เจ้าของเว็บไซต์ ระบบจะไม่นับการเข้าชมจากเบราว์เซอร์นี้ในทั้ง 4 เว็บไซต์</div>
+<div id="status" class="notice">กำลังโหลดข้อมูล…</div>
 <div class="metrics">
 <div class="metric"><div class="label">Page views</div><div class="value" id="views">—</div></div>
 <div class="metric"><div class="label">Unique visitors*</div><div class="value" id="visitors">—</div></div>
@@ -70,7 +71,8 @@ function message(text,error=false){$('status').textContent=text;$('status').clas
 async function sessionCheck(){
  const {data:{session}}=await supabase.auth.getSession();
  if(session && session.user.email?.toLowerCase()===ADMIN_EMAIL){
-  try{localStorage.setItem('todsapol_analytics_exclude','1')}catch(_){}\n  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email;await load();}
+  try{localStorage.setItem('todsapol_analytics_exclude','1')}catch(_){}
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email;await load();}
  else {$('app').classList.add('hidden');$('login').classList.remove('hidden');if(session) await supabase.auth.signOut();}
 }
 $('sendLink').addEventListener('click',async()=>{
