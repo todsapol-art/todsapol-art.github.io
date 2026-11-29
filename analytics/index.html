@@ -120,7 +120,16 @@ async function load(){
   const sel=$('site'),current=sel.value;
   sel.innerHTML='<option value="all">ทุกเว็บไซต์</option>'+sites.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.display_name)+'</option>').join('');
   if([...sel.options].some(o=>o.value===current))sel.value=current;
-  const days=$('period').value,from=days==='all'?null:new Date(Date.now()-Number(days)*86400000).toISOString();
+  const days=$('period').value;
+  let from=null;
+  if(days!=='all'){
+   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+   const part=k=>parts.find(x=>x.type===k).value;
+   const today=part('year')+'-'+part('month')+'-'+part('day');
+   const start=new Date(today+'T00:00:00+07:00');
+   start.setTime(start.getTime()-(Number(days)-1)*86400000);
+   from=start.toISOString();
+  }
   let ownerVisitorId=null;try{ownerVisitorId=localStorage.getItem('todsapol_analytics_visitor')}catch(_){}
   const {data:summary,error}=await supabase.rpc('get_analytics_summary',{p_site_id:sel.value==='all'?null:sel.value,p_from:from,p_excluded_visitor_id:ownerVisitorId});
   if(error)throw error;
