@@ -84,22 +84,6 @@ $('sendLink').addEventListener('click',async()=>{
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL) setTimeout(sessionCheck,0);});
 $('refresh').addEventListener('click',load);$('site').addEventListener('change',load);$('period').addEventListener('change',load);
-async function fetchAllEvents(siteId,from){
- let all=[],fromIndex=0,step=1000;
- while(true){
-  let q=supabase.from('page_events').select('site_id,visitor_id,session_id,page_path,referrer_host,device_type,created_at').order('created_at',{ascending:false}).range(fromIndex,fromIndex+step-1);
-  if(siteId!=='all')q=q.eq('site_id',siteId);
-  if(from)q=q.gte('created_at',from);
-  try{var ownerVisitorId=localStorage.getItem('todsapol_analytics_visitor');if(ownerVisitorId)q=q.neq('visitor_id',ownerVisitorId)}catch(_){}
-  const {data,error}=await q;
-  if(error)throw error;
-  all=all.concat(data||[]);
-  if(!data||data.length<step)break;
-  fromIndex+=step;
-  if(fromIndex>=100000)throw new Error('ข้อมูลเกิน 100,000 รายการในช่วงนี้ กรุณาเลือกช่วงเวลาสั้นลง');
- }
- return all;
-}
 function renderBars(target,map){
  const items=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8),max=Math.max(1,...items.map(x=>x[1]));
  $(target).innerHTML=items.length?items.map(([k,v])=>'<div class="barrow"><span title="'+safe(k)+'">'+safe(k||'Direct / Unknown')+'</span><span class="bar"><i style="width:'+(v/max*100)+'%"></i></span><b>'+fmt(v)+'</b></div>').join(''):'<div class="sub">ยังไม่มีข้อมูล</div>';
@@ -113,15 +97,26 @@ async function load(){
   select.innerHTML='<option value="all">ทุกเว็บไซต์</option>'+sites.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.display_name)+'</option>').join('');
   if([...select.options].some(o=>o.value===current))select.value=current;
   const days=$('period').value,from=days==='all'?null:new Date(Date.now()-Number(days)*86400000).toISOString();
-  const events=await fetchAllEvents(select.value,from);
-  const visitors=new Set(events.map(e=>e.visitor_id)),sessions=new Set(events.map(e=>e.session_id));
-  $('views').textContent=fmt(events.length);$('visitors').textContent=fmt(visitors.size);$('sessions').textContent=fmt(sessions.size);$('siteCount').textContent=fmt(select.value==='all'?sites.length:1);
-  const pages=new Map(),sources=new Map(),devices=new Map(),siteCounts=new Map();
-  for(const e of events){pages.set(e.page_path,(pages.get(e.page_path)||0)+1);const source=e.referrer_host||'Direct / Unknown';sources.set(source,(sources.get(source)||0)+1);const device=e.device_type||'unknown';devices.set(device,(devices.get(device)||0)+1);siteCounts.set(e.site_id,(siteCounts.get(e.site_id)||0)+1);}
-  $('pages').innerHTML=pages.size?'<table><thead><tr><th>หน้า</th><th>Views</th></tr></thead><tbody>'+[...pages.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([p,n])=>'<tr><td>'+safe(p)+'</td><td>'+fmt(n)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูล</div>';
+  let ownerVisitorId=null;
+  try{ownerVisitorId=localStorage.getItem('todsapol_analytics_visitor')}catch(_){}
+  const {data:summary,error}=await supabase.rpc('get_analytics_summary',{
+    p_site_id:select.value==='all'?null:select.value,
+    p_from:from,
+    p_excluded_visitor_id:ownerVisitorId
+  });
+  if(error)throw error;
+  const totals=summary?.totals||{};
+  $('views').textContent=fmt(totals.page_views);
+  $('visitors').textContent=fmt(totals.unique_visitors);
+  $('sessions').textContent=fmt(totals.sessions);
+  $('siteCount').textContent=fmt(select.value==='all'?sites.length:1);
+  const pages=new Map((summary.pages||[]).map(x=>[x.page_path,Number(x.views)]));
+  const sources=new Map((summary.sources||[]).map(x=>[x.source,Number(x.views)]));
+  const devices=new Map((summary.devices||[]).map(x=>[x.device,Number(x.views)]));
+  $('pages').innerHTML=pages.size?'<table><thead><tr><th>หน้า</th><th>Views</th></tr></thead><tbody>'+[...pages.entries()].map(([p,n])=>'<tr><td>'+safe(p)+'</td><td>'+fmt(n)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูล</div>';
   renderBars('sources',sources);renderBars('devices',devices);
-  $('sites').innerHTML='<table><thead><tr><th>เว็บไซต์</th><th>Page views</th><th>Visitors*</th></tr></thead><tbody>'+sites.filter(s=>select.value==='all'||s.id===select.value).map(s=>{const ev=events.filter(e=>e.site_id===s.id);return '<tr><td>'+safe(s.display_name)+'</td><td>'+fmt(siteCounts.get(s.id)||0)+'</td><td>'+fmt(new Set(ev.map(e=>e.visitor_id)).size)+'</td></tr>'}).join('')+'</tbody></table>';
-  message('อัปเดตแล้ว · '+events.length.toLocaleString()+' events · '+new Date().toLocaleString('th-TH'));
+  $('sites').innerHTML='<table><thead><tr><th>เว็บไซต์</th><th>Page views</th><th>Visitors*</th></tr></thead><tbody>'+(summary.sites||[]).map(s=>'<tr><td>'+safe(s.display_name)+'</td><td>'+fmt(s.page_views)+'</td><td>'+fmt(s.visitors)+'</td></tr>').join('')+'</tbody></table>';
+  message('อัปเดตแล้ว · '+fmt(totals.page_views)+' events · '+new Date().toLocaleString('th-TH'));
  }catch(e){message('โหลดข้อมูลไม่สำเร็จ: '+e.message,true)}
 }
 sessionCheck();
