@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Website Analytics | Todsapol</title>
+<style>
+:root{color-scheme:dark;--bg:#10110f;--panel:#191b18;--line:#30332d;--text:#f0eee7;--muted:#a5a99f;--gold:#d4b16d;--red:#e08b83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:clamp(23px,4vw,34px);margin:0;font-weight:650}.sub{color:var(--muted);font-size:13px}
+.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+select,button{background:#22251f;color:var(--text);border:1px solid #454a40;border-radius:9px;padding:10px 13px;font:inherit}
+button{cursor:pointer}button.primary{background:var(--gold);color:#16140f;border-color:var(--gold);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.metric .label{color:var(--muted);font-size:13px}.metric .value{font-size:29px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}
+h2{font-size:17px;margin:0 0 14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.barrow{display:grid;grid-template-columns:minmax(90px,1fr) 3fr 45px;gap:10px;align-items:center;margin:11px 0;font-size:13px}
+.bar{height:9px;background:#2c3028;border-radius:10px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--gold);border-radius:10px}
+.hidden{display:none!important}.notice{padding:12px 14px;border-radius:10px;background:#26271f;color:var(--muted);margin:12px 0}.error{color:var(--red)}.login{max-width:440px;margin:9vh auto}.login p{color:var(--muted)}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+@media(max-width:420px){.metric .value{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<section id="login" class="login panel">
+<h1>Website Analytics</h1>
+<p>เข้าสู่ระบบแอดมินด้วยอีเมลที่ได้รับอนุญาต ระบบจะส่งลิงก์เข้าสู่ระบบไปยังอีเมลที่กำหนดไว้</p>
+<p><strong>gamepao1994@gmail.com</strong></p>
+<button class="primary" id="sendLink">ส่งลิงก์เข้าสู่ระบบ</button>
+<div id="loginMsg" class="notice hidden" role="status"></div>
+</section>
+<section id="app" class="hidden">
+<div class="top"><div><h1>Website Analytics</h1><div class="sub">สถิติรวม 4 เว็บไซต์ · Private admin dashboard</div></div><div><span id="userLabel" class="sub"></span> <button id="logout">ออกจากระบบ</button></div></div>
+<div class="controls">
+<select id="site"><option value="all">ทุกเว็บไซต์</option></select>
+<select id="period"><option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option><option value="all">ทั้งหมด</option></select>
+<button class="primary" id="refresh">รีเฟรชข้อมูล</button>
+</div>
+<div id="status" class="notice">กำลังโหลดข้อมูล…</div>
+<div class="metrics">
+<div class="metric"><div class="label">Page views</div><div class="value" id="views">—</div></div>
+<div class="metric"><div class="label">Unique visitors*</div><div class="value" id="visitors">—</div></div>
+<div class="metric"><div class="label">Sessions*</div><div class="value" id="sessions">—</div></div>
+<div class="metric"><div class="label">เว็บไซต์ที่เก็บข้อมูล</div><div class="value" id="siteCount">—</div></div>
+</div>
+<div class="cols">
+<div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
+<div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div><h2 style="margin-top:24px">อุปกรณ์</h2><div id="devices"></div></div>
+</div>
+<div class="panel" style="margin-top:14px"><h2>สถิติแยกเว็บไซต์</h2><div id="sites" class="tablewrap"></div></div>
+<p class="sub" style="margin-top:18px">* Unique visitors และ Sessions เป็นค่าประมาณจากรหัสในเบราว์เซอร์ ไม่ใช่จำนวนบุคคลจริง ผู้ใช้ที่ล้างข้อมูลหรือเปลี่ยนอุปกรณ์อาจถูกนับใหม่ และตัวบล็อกสคริปต์อาจทำให้ข้อมูลไม่ครบ</p>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const SUPABASE_URL='https://hesqptegtvrsinrwfmem.supabase.co';
+const SUPABASE_KEY='sb_publishable_FsQgj3XXDXEOGDcLTO5mCA_GAMCXM_w';
+const ADMIN_EMAIL='gamepao1994@gmail.com';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sites=[];
+function message(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+async function sessionCheck(){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(session && session.user.email?.toLowerCase()===ADMIN_EMAIL){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email;await load();}
+ else {$('app').classList.add('hidden');$('login').classList.remove('hidden');if(session) await supabase.auth.signOut();}
+}
+$('sendLink').addEventListener('click',async()=>{
+ const b=$('sendLink');b.disabled=true;$('loginMsg').classList.remove('hidden');$('loginMsg').textContent='กำลังส่งลิงก์…';
+ const {error}=await supabase.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:location.href,shouldCreateUser:true}});
+ $('loginMsg').textContent=error?('ส่งไม่สำเร็จ: '+error.message):'ส่งคำขอแล้ว กรุณาตรวจอีเมลและกดลิงก์เข้าสู่ระบบ หากลิงก์เปิดหน้าอื่น ให้ตรวจ Site URL และ Redirect URLs ใน Supabase Auth settings';
+ b.disabled=false;
+});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL) setTimeout(sessionCheck,0);});
+$('refresh').addEventListener('click',load);$('site').addEventListener('change',load);$('period').addEventListener('change',load);
+async function fetchAllEvents(siteId,from){
+ let all=[],fromIndex=0,step=1000;
+ while(true){
+  let q=supabase.from('page_events').select('site_id,visitor_id,session_id,page_path,referrer_host,device_type,created_at').order('created_at',{ascending:false}).range(fromIndex,fromIndex+step-1);
+  if(siteId!=='all')q=q.eq('site_id',siteId);
+  if(from)q=q.gte('created_at',from);
+  const {data,error}=await q;
+  if(error)throw error;
+  all=all.concat(data||[]);
+  if(!data||data.length<step)break;
+  fromIndex+=step;
+  if(fromIndex>=100000)throw new Error('ข้อมูลเกิน 100,000 รายการในช่วงนี้ กรุณาเลือกช่วงเวลาสั้นลง');
+ }
+ return all;
+}
+function renderBars(target,map){
+ const items=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8),max=Math.max(1,...items.map(x=>x[1]));
+ $(target).innerHTML=items.length?items.map(([k,v])=>'<div class="barrow"><span title="'+safe(k)+'">'+safe(k||'Direct / Unknown')+'</span><span class="bar"><i style="width:'+(v/max*100)+'%"></i></span><b>'+fmt(v)+'</b></div>').join(''):'<div class="sub">ยังไม่มีข้อมูล</div>';
+}
+async function load(){
+ message('กำลังโหลดข้อมูล…');
+ try{
+  const {data:siteData,error:siteError}=await supabase.from('analytics_sites').select('id,site_key,display_name,origin').order('display_name');
+  if(siteError)throw siteError;sites=siteData||[];
+  const select=$('site'),current=select.value;
+  select.innerHTML='<option value="all">ทุกเว็บไซต์</option>'+sites.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.display_name)+'</option>').join('');
+  if([...select.options].some(o=>o.value===current))select.value=current;
+  const days=$('period').value,from=days==='all'?null:new Date(Date.now()-Number(days)*86400000).toISOString();
+  const events=await fetchAllEvents(select.value,from);
+  const visitors=new Set(events.map(e=>e.visitor_id)),sessions=new Set(events.map(e=>e.session_id));
+  $('views').textContent=fmt(events.length);$('visitors').textContent=fmt(visitors.size);$('sessions').textContent=fmt(sessions.size);$('siteCount').textContent=fmt(select.value==='all'?sites.length:1);
+  const pages=new Map(),sources=new Map(),devices=new Map(),siteCounts=new Map();
+  for(const e of events){pages.set(e.page_path,(pages.get(e.page_path)||0)+1);const source=e.referrer_host||'Direct / Unknown';sources.set(source,(sources.get(source)||0)+1);const device=e.device_type||'unknown';devices.set(device,(devices.get(device)||0)+1);siteCounts.set(e.site_id,(siteCounts.get(e.site_id)||0)+1);}
+  $('pages').innerHTML=pages.size?'<table><thead><tr><th>หน้า</th><th>Views</th></tr></thead><tbody>'+[...pages.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([p,n])=>'<tr><td>'+safe(p)+'</td><td>'+fmt(n)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูล</div>';
+  renderBars('sources',sources);renderBars('devices',devices);
+  $('sites').innerHTML='<table><thead><tr><th>เว็บไซต์</th><th>Page views</th><th>Visitors*</th></tr></thead><tbody>'+sites.filter(s=>select.value==='all'||s.id===select.value).map(s=>{const ev=events.filter(e=>e.site_id===s.id);return '<tr><td>'+safe(s.display_name)+'</td><td>'+fmt(siteCounts.get(s.id)||0)+'</td><td>'+fmt(new Set(ev.map(e=>e.visitor_id)).size)+'</td></tr>'}).join('')+'</tbody></table>';
+  message('อัปเดตแล้ว · '+events.length.toLocaleString()+' events · '+new Date().toLocaleString('th-TH'));
+ }catch(e){message('โหลดข้อมูลไม่สำเร็จ: '+e.message,true)}
+}
+sessionCheck();
+</script>
+</body>
+</html>
