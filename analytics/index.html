@@ -69,7 +69,8 @@ let sites=[];
 function message(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
 async function sessionCheck(){
  const {data:{session}}=await supabase.auth.getSession();
- if(session && session.user.email?.toLowerCase()===ADMIN_EMAIL){\n  try{localStorage.setItem('todsapol_analytics_exclude','1')}catch(_){}\n  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email;await load();}
+ if(session && session.user.email?.toLowerCase()===ADMIN_EMAIL){
+  try{localStorage.setItem('todsapol_analytics_exclude','1')}catch(_){}\n  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email;await load();}
  else {$('app').classList.add('hidden');$('login').classList.remove('hidden');if(session) await supabase.auth.signOut();}
 }
 $('sendLink').addEventListener('click',async()=>{
@@ -86,7 +87,8 @@ async function fetchAllEvents(siteId,from){
  while(true){
   let q=supabase.from('page_events').select('site_id,visitor_id,session_id,page_path,referrer_host,device_type,created_at').order('created_at',{ascending:false}).range(fromIndex,fromIndex+step-1);
   if(siteId!=='all')q=q.eq('site_id',siteId);
-  if(from)q=q.gte('created_at',from);\n  try{var ownerVisitorId=localStorage.getItem('todsapol_analytics_visitor');if(ownerVisitorId)q=q.neq('visitor_id',ownerVisitorId)}catch(_){}
+  if(from)q=q.gte('created_at',from);
+  try{var ownerVisitorId=localStorage.getItem('todsapol_analytics_visitor');if(ownerVisitorId)q=q.neq('visitor_id',ownerVisitorId)}catch(_){}
   const {data,error}=await q;
   if(error)throw error;
   all=all.concat(data||[]);
