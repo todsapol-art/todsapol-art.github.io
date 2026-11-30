@@ -31,6 +31,19 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 #recent th:nth-child(3),#recent td:nth-child(3){min-width:145px}
 #recent th:nth-child(4),#recent td:nth-child(4){min-width:165px}
 #recent th:nth-child(5),#recent td:nth-child(5){min-width:100px}
+/* ตารางพฤติกรรมมีหลายคอลัมน์: ให้เลื่อนดูได้ ไม่บีบข้อความบนมือถือ */
+#behaviorSessions table{min-width:860px;width:860px;table-layout:auto}
+#behaviorSessions th,#behaviorSessions td{white-space:nowrap;vertical-align:middle}
+#behaviorSessions th:first-child,#behaviorSessions td:first-child{min-width:150px}
+#behaviorSessions th:nth-child(2),#behaviorSessions td:nth-child(2){min-width:130px}
+#behaviorSessions th:nth-child(3),#behaviorSessions td:nth-child(3){min-width:120px}
+#behaviorSessions th:nth-child(4),#behaviorSessions td:nth-child(4),
+#behaviorSessions th:nth-child(5),#behaviorSessions td:nth-child(5),
+#behaviorSessions th:nth-child(6),#behaviorSessions td:nth-child(6),
+#behaviorSessions th:nth-child(7),#behaviorSessions td:nth-child(7){min-width:65px}
+#behaviorSessions th:last-child,#behaviorSessions td:last-child{min-width:125px}
+#behaviorSessions{scrollbar-width:thin}
+.scroll-hint{margin:-5px 0 10px;color:var(--muted);font-size:12px}
 .login{max-width:440px;margin:9vh auto}.login p{color:var(--muted)}
 .daily{display:flex;align-items:end;gap:5px;min-height:150px;padding:12px 0 4px;overflow-x:auto}
 .day{flex:1;min-width:23px;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;height:130px}
@@ -39,7 +52,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 
 .interest-high{color:#8ed6a5;font-weight:700}.interest-medium{color:#e7c477;font-weight:700}.interest-low{color:#b2b5ac}.behavior-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}.behavior-grid .panel{min-width:0}.muted-small{color:var(--muted);font-size:12px}
 @media(max-width:800px){.behavior-grid{grid-template-columns:1fr}}
-\n@media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+
+@media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
 @media(max-width:420px){main{padding:18px 12px 40px}.metric .value{font-size:25px}.panel,.metric{padding:14px}}
 </style>
 </head>
@@ -83,7 +97,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
  <div class="panel"><h2>ปุ่มติดต่อที่ถูกคลิก</h2><div id="contactActions" class="tablewrap"></div></div>
  <div class="panel"><h2>ระดับความสนใจโดยประมาณ</h2><div id="interestSummary"></div><div class="muted-small" style="margin-top:10px">คะแนนเป็นตัวช่วยจัดกลุ่มพฤติกรรม ไม่ใช่การระบุตัวบุคคลหรือการยืนยันว่าจะจ้างงาน</div></div>
 </div>
-<div class="panel" style="margin-top:13px"><h2>การเข้าชมล่าสุดพร้อมพฤติกรรม</h2><div id="behaviorSessions" class="tablewrap"></div></div>
+<div class="panel" style="margin-top:13px"><h2>การเข้าชมล่าสุดพร้อมพฤติกรรม</h2><div class="scroll-hint">บนมือถือ เลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูข้อมูลทุกคอลัมน์</div><div id="behaviorSessions" class="tablewrap" tabindex="0" aria-label="ตารางพฤติกรรมผู้เข้าชม เลื่อนแนวนอนได้"></div></div>
 </div>
 <div class="panel" style="margin-top:13px"><h2>แนวโน้มการเข้าชมรายวัน</h2><div id="daily" class="daily"></div><div id="dailyHint" class="sub">แสดงจำนวนการเปิดหน้าเว็บในแต่ละวัน (เวลาไทย)</div></div>
 <div class="cols">
