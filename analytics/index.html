@@ -117,9 +117,10 @@ async function sessionCheck(){
   if(session)await supabase.auth.signOut();
   const params=new URLSearchParams(location.hash.replace(/^#/,''));
   const authError=params.get('error_description')||params.get('error');
-  if(authError){
+  const hasAuthResponse=/access_token|refresh_token|error|code=|type=/.test(location.hash+location.search);
+  if(authError||hasAuthResponse){
    $('loginMsg').classList.remove('hidden');
-   $('loginMsg').textContent='ลิงก์เข้าสู่ระบบใช้ไม่ได้หรือถูกเปิดไปแล้ว กรุณาขอลิงก์ใหม่ แล้วเปิดจากอีเมลเพียงครั้งเดียว';
+   $('loginMsg').textContent='ลิงก์เข้าสู่ระบบใช้ไม่ได้ หมดอายุ หรือถูกเปิดไปแล้ว กรุณาขอลิงก์ฉบับใหม่ แล้วเปิดจากอีเมลเพียงครั้งเดียว';
    history.replaceState({},document.title,AUTH_REDIRECT_URL);
   }
  }
@@ -147,8 +148,8 @@ $('sendLink').addEventListener('click',async()=>{
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();history.replaceState({},document.title,AUTH_REDIRECT_URL);location.reload()});
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_IN'&&session?.user?.email?.toLowerCase()===ADMIN_EMAIL){
-  // ปล่อยให้ Supabase จัดเก็บ session ให้เสร็จก่อน แล้วค่อยเปลี่ยนหน้า Dashboard
-  Promise.resolve().then(()=>sessionCheck());
+  // เรียกหลัง callback ของ Auth คืนการควบคุมแล้ว เพื่อไม่ชนกับ auth lock ของ Supabase
+  setTimeout(()=>sessionCheck(),0);
  }
 });
 $('refresh').addEventListener('click',load);$('site').addEventListener('change',load);$('period').addEventListener('change',load);
