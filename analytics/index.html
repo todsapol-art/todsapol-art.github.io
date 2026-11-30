@@ -81,7 +81,8 @@ const SUPABASE_KEY='sb_publishable_FsQgj3XXDXEOGDcLTO5mCA_GAMCXM_w';
 const ADMIN_EMAIL='gamepao1994@gmail.com';
 // ใช้ callback URL คงที่เสมอ ห้ามใช้ location.href เพราะ URL หลังคลิกลิงก์อาจมี query/hash ของ Auth ติดมาด้วย
 const AUTH_REDIRECT_URL='https://todsapol-art.github.io/analytics/';
-const SEND_COOLDOWN_MS=30000;
+const SEND_COOLDOWN_MS=60000;
+// Supabase built-in SMTP permits only 2 Auth emails per project per hour.
 const COOLDOWN_KEY='todsapol_analytics_magiclink_cooldown_until';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
@@ -93,14 +94,14 @@ const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:
 let sites=[];
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
 let cooldownInterval=null;
-function startSendCooldown(until){
+function startSendCooldown(until,label){
  try{localStorage.setItem(COOLDOWN_KEY,String(until))}catch(_){}
  const b=$('sendLink');
  if(cooldownInterval)clearInterval(cooldownInterval);
  const tick=()=>{
   const left=Math.max(0,until-Date.now());
   if(left<=0){b.disabled=false;b.textContent='ส่งลิงก์เข้าสู่ระบบทางอีเมล';if(cooldownInterval)clearInterval(cooldownInterval);cooldownInterval=null;return}
-  b.disabled=true;b.textContent='ส่งอีกครั้งได้ใน '+Math.ceil(left/1000)+' วินาที';
+  b.disabled=true;b.textContent=(label||'ส่งอีกครั้งได้ใน')+' '+Math.ceil(left/1000)+' วินาที';
  };
  tick();cooldownInterval=setInterval(tick,1000);
 }
@@ -134,12 +135,15 @@ $('sendLink').addEventListener('click',async()=>{
   // บัญชีผู้ดูแลมีอยู่แล้ว จึงปิดการสร้างบัญชีใหม่ และใช้ callback URL สะอาดคงที่
   const {error}=await supabase.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:AUTH_REDIRECT_URL,shouldCreateUser:false}});
   if(error){
-   $('loginMsg').textContent='ส่งไม่สำเร็จ: '+error.message;
-   startSendCooldown(Date.now()+(error.status===429?60000:15000));
+   const rateLimited=error.status===429||/rate limit|too many requests/i.test(error.message||'');
+   $('loginMsg').textContent=rateLimited
+    ?'Supabase จำกัดการส่งอีเมลไว้ 2 ฉบับต่อชั่วโมง ขณะนี้ครบโควตาแล้ว กรุณารอประมาณ 1 ชั่วโมงก่อนลองใหม่ (อย่ากดส่งซ้ำ)'
+    :'ส่งไม่สำเร็จ: '+error.message;
+   startSendCooldown(Date.now()+(rateLimited?60*60*1000:15000),rateLimited?'รอระบบปลดล็อกอีก':'ส่งอีกครั้งได้ใน');
    return;
   }
   $('loginMsg').textContent='ส่งลิงก์แล้ว กรุณาเปิดอีเมลฉบับล่าสุดและกดลิงก์เพียงครั้งเดียว หากเปิดลิงก์แล้วไม่เข้า ให้กลับมาขอลิงก์ใหม่หลังหมดเวลารอ';
-  startSendCooldown(Date.now()+SEND_COOLDOWN_MS);
+  startSendCooldown(Date.now()+SEND_COOLDOWN_MS,'ส่งอีกครั้งได้ใน');
  }catch(e){
   $('loginMsg').textContent='เกิดข้อผิดพลาดในการส่งลิงก์: '+(e?.message||'โปรดลองอีกครั้ง');
   startSendCooldown(Date.now()+15000);
