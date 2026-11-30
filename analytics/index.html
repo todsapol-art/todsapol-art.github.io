@@ -79,7 +79,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const SUPABASE_URL='https://hesqptegtvrsinrwfmem.supabase.co';
 const SUPABASE_KEY='sb_publishable_FsQgj3XXDXEOGDcLTO5mCA_GAMCXM_w';
 const ADMIN_EMAIL='gamepao1994@gmail.com';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+// ใช้ callback URL คงที่เสมอ ห้ามใช้ location.href เพราะ URL หลังคลิกลิงก์อาจมี query/hash ของ Auth ติดมาด้วย
+const AUTH_REDIRECT_URL='https://todsapol-art.github.io/analytics/';
+const SEND_COOLDOWN_MS=30000;
+const COOLDOWN_KEY='todsapol_analytics_magiclink_cooldown_until';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('th-TH');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -88,21 +92,65 @@ const sourceName=s=>s==='direct'?'เข้าตรง / ไม่ทราบ�
 const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 let sites=[];
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
+let cooldownInterval=null;
+function startSendCooldown(until){
+ try{localStorage.setItem(COOLDOWN_KEY,String(until))}catch(_){}
+ const b=$('sendLink');
+ if(cooldownInterval)clearInterval(cooldownInterval);
+ const tick=()=>{
+  const left=Math.max(0,until-Date.now());
+  if(left<=0){b.disabled=false;b.textContent='ส่งลิงก์เข้าสู่ระบบทางอีเมล';if(cooldownInterval)clearInterval(cooldownInterval);cooldownInterval=null;return}
+  b.disabled=true;b.textContent='ส่งอีกครั้งได้ใน '+Math.ceil(left/1000)+' วินาที';
+ };
+ tick();cooldownInterval=setInterval(tick,1000);
+}
 async function sessionCheck(){
- const {data:{session}}=await supabase.auth.getSession();
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error)console.warn('Auth session check:',error.message);
  if(session&&session.user.email?.toLowerCase()===ADMIN_EMAIL){
   try{localStorage.setItem('todsapol_analytics_exclude','1')}catch(_){}
+  // ล้าง auth tokens / error params ออกจาก address bar หลัง SDK อ่าน session แล้ว
+  if(location.search||location.hash)history.replaceState({},document.title,AUTH_REDIRECT_URL);
   $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email;await load();
- }else{$('app').classList.add('hidden');$('login').classList.remove('hidden');if(session)await supabase.auth.signOut()}
+ }else{
+  $('app').classList.add('hidden');$('login').classList.remove('hidden');
+  if(session)await supabase.auth.signOut();
+  const params=new URLSearchParams(location.hash.replace(/^#/,''));
+  const authError=params.get('error_description')||params.get('error');
+  if(authError){
+   $('loginMsg').classList.remove('hidden');
+   $('loginMsg').textContent='ลิงก์เข้าสู่ระบบใช้ไม่ได้หรือถูกเปิดไปแล้ว กรุณาขอลิงก์ใหม่ แล้วเปิดจากอีเมลเพียงครั้งเดียว';
+   history.replaceState({},document.title,AUTH_REDIRECT_URL);
+  }
+ }
 }
+try{const savedUntil=Number(localStorage.getItem(COOLDOWN_KEY)||0);if(savedUntil>Date.now())startSendCooldown(savedUntil)}catch(_){}
 $('sendLink').addEventListener('click',async()=>{
- const b=$('sendLink');b.disabled=true;$('loginMsg').classList.remove('hidden');$('loginMsg').textContent='กำลังส่งลิงก์…';
- const {error}=await supabase.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:location.href,shouldCreateUser:true}});
- $('loginMsg').textContent=error?'ส่งไม่สำเร็จ: '+error.message:'ส่งคำขอแล้ว กรุณาตรวจอีเมลและกดลิงก์เพื่อเข้าสู่ระบบ';
- b.disabled=false;
+ const b=$('sendLink');
+ if(b.disabled)return;
+ b.disabled=true;$('loginMsg').classList.remove('hidden');$('loginMsg').textContent='กำลังส่งลิงก์…';
+ try{
+  // บัญชีผู้ดูแลมีอยู่แล้ว จึงปิดการสร้างบัญชีใหม่ และใช้ callback URL สะอาดคงที่
+  const {error}=await supabase.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:AUTH_REDIRECT_URL,shouldCreateUser:false}});
+  if(error){
+   $('loginMsg').textContent='ส่งไม่สำเร็จ: '+error.message;
+   startSendCooldown(Date.now()+(error.status===429?60000:15000));
+   return;
+  }
+  $('loginMsg').textContent='ส่งลิงก์แล้ว กรุณาเปิดอีเมลฉบับล่าสุดและกดลิงก์เพียงครั้งเดียว หากเปิดลิงก์แล้วไม่เข้า ให้กลับมาขอลิงก์ใหม่หลังหมดเวลารอ';
+  startSendCooldown(Date.now()+SEND_COOLDOWN_MS);
+ }catch(e){
+  $('loginMsg').textContent='เกิดข้อผิดพลาดในการส่งลิงก์: '+(e?.message||'โปรดลองอีกครั้ง');
+  startSendCooldown(Date.now()+15000);
+ }
 });
-$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
-supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL)setTimeout(sessionCheck,0)});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();history.replaceState({},document.title,AUTH_REDIRECT_URL);location.reload()});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user?.email?.toLowerCase()===ADMIN_EMAIL){
+  // ปล่อยให้ Supabase จัดเก็บ session ให้เสร็จก่อน แล้วค่อยเปลี่ยนหน้า Dashboard
+  Promise.resolve().then(()=>sessionCheck());
+ }
+});
 $('refresh').addEventListener('click',load);$('site').addEventListener('change',load);$('period').addEventListener('change',load);
 function renderBars(target,items,kind){
  const max=Math.max(1,...items.map(x=>Number(x.views||0)));
