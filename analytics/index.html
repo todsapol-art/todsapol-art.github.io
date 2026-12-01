@@ -85,6 +85,11 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
  #behaviorSessions th,#behaviorSessions td{padding:8px 3px;font-size:10px}
  .barrow{grid-template-columns:minmax(72px,1fr) 1.5fr 28px;gap:6px;font-size:12px}
 }
+
+#recent table{min-width:0;width:100%;table-layout:fixed}
+#recent th,#recent td{min-width:0;overflow-wrap:anywhere}
+#sites table{min-width:0;width:100%}
+@media(max-width:700px){.dashboard-section .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-section{margin-top:20px}}
 </style>
 </head>
 <body>
@@ -105,57 +110,57 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 </div>
 <div class="notice">ระบบไม่นับการเข้าชมจากเบราว์เซอร์ที่ตั้งค่าเป็นอุปกรณ์เจ้าของเว็บไซต์ เพื่อไม่ให้ยอดของคุณปะปนกับผู้เข้าชมทั่วไป</div>
 <div id="status" class="notice">กำลังโหลดข้อมูล…</div>
-<div class="metrics">
-<div class="metric"><div class="label">จำนวนการเปิดหน้าเว็บ</div><div class="value" id="views">—</div></div>
+
 <div class="metric"><div class="label">ผู้เข้าชมโดยประมาณ</div><div class="value" id="visitors">—</div></div>
 <div class="metric"><div class="label">เซสชันแยกตามเว็บไซต์</div><div class="value" id="sessions">—</div></div>
 <div class="metric"><div class="label">เว็บไซต์ที่เก็บข้อมูล</div><div class="value" id="siteCount">—</div></div>
 </div>
 <div class="sub">นับหนึ่งเซสชันต่อหนึ่งเว็บไซต์ แม้ผู้เข้าชมใช้เบราว์เซอร์เดิมเข้าเว็บไซต์ในเครือหลายแห่งก็จะแยกนับตามเว็บ</div>
 
-<section class="dashboard-section">
-  <div class="section-heading"><span class="section-number">01</span><div><h2>ภาพรวมการเข้าชม</h2><p>แนวโน้มรายวันและหน้าที่ได้รับความสนใจ</p></div></div>
-  <div class="panel"><h2>แนวโน้มการเข้าชมรายวัน</h2><div id="daily" class="daily"></div><div id="dailyHint" class="sub">แสดงจำนวนการเปิดหน้าเว็บในแต่ละวัน (เวลาไทย)</div></div>
-  <div class="panel" style="margin-top:13px"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
-</section>
-<section class="dashboard-section">
-  <div class="section-heading"><span class="section-number">02</span><div><h2>แหล่งที่มาและอุปกรณ์</h2><p>ผู้เข้าชมมาจากไหน และใช้อุปกรณ์อะไร</p></div></div>
-  <div class="cols">
-    <div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></div>
-    <div class="panel"><h2>อุปกรณ์ที่ใช้เข้าชม</h2><div id="devices"></div></div>
-  </div>
-</section>
 
 <section class="dashboard-section">
-  <div class="section-heading"><span class="section-number">03</span><div><h2>พฤติกรรมผู้เข้าชม</h2><p>เวลาอ่านหน้าเว็บ การเลื่อน และการคลิก</p></div></div>
-  <div class="panel" style="margin-top:13px">
-<h2>สรุปพฤติกรรม</h2>
-<div class="sub">ประเมินจากเวลาที่หน้าเว็บอยู่ในแท็บที่มองเห็น การเลื่อนหน้าจอ การคลิกภาพ และการกดติดต่อ ไม่ใช่การยืนยันความตั้งใจซื้อหรือจ้างงาน</div>
-<div class="metrics">
- <div class="metric"><div class="label">เวลาเฉลี่ย (เซสชันที่มีข้อมูลเวลา)</div><div class="value" id="avgDuration">—</div></div>
- <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div></div>
- <div class="metric"><div class="label">คลิกดูรูปภาพ</div><div class="value" id="imageClicks">—</div></div>
- <div class="metric"><div class="label">จำนวนครั้งที่กดช่องทางติดต่อ</div><div class="value" id="contactClicks">—</div></div>
-</div>
-<div class="behavior-grid">
+ <div class="section-heading"><span class="section-number">01</span><div><h2>จำนวนผู้เข้าชม</h2><p>มีการเปิดเว็บกี่ครั้ง และมีผู้เข้าชมกี่คน</p></div></div>
+ <div class="metrics">
+  <div class="metric"><div class="label">จำนวนครั้งที่เปิดหน้าเว็บ</div><div class="value" id="viewsCopy">—</div></div>
+  <div class="metric"><div class="label">ผู้เข้าชมโดยประมาณ</div><div class="value" id="visitorsCopy">—</div></div>
+  <div class="metric"><div class="label">เซสชันแยกตามเว็บไซต์</div><div class="value" id="sessionsCopy">—</div></div>
+  <div class="metric"><div class="label">เว็บไซต์ที่เก็บข้อมูล</div><div class="value" id="siteCountCopy">—</div></div>
+ </div>
+ <div class="panel"><h2>เปรียบเทียบจำนวนผู้เข้าชมแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div></div>
+</section>
+<section class="dashboard-section">
+ <div class="section-heading"><span class="section-number">02</span><div><h2>ระยะเวลาการเข้าชม</h2><p>ใช้เวลาอยู่บนเว็บไซต์เฉลี่ยเท่าไหร่</p></div></div>
+ <div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="metric"><div class="label">เวลาเฉลี่ยต่อเซสชันที่มีข้อมูลเวลา</div><div class="value" id="avgDuration">—</div></div>
+  <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div></div>
+ </div>
  <div class="panel"><h2>หน้าที่ใช้เวลาดูนาน</h2><div id="behaviorPages" class="tablewrap"></div></div>
- <div class="panel"><h2>รูปภาพที่ถูกคลิกดู</h2><div id="popularImages" class="tablewrap"></div></div>
- <div class="panel"><h2>ช่องทางติดต่อที่ถูกกด</h2><div id="contactActions" class="tablewrap"></div></div>
- <div class="panel"><h2>ระดับความสนใจโดยประมาณ</h2><div id="interestSummary"></div><div class="muted-small" style="margin-top:10px">คะแนนเป็นตัวช่วยจัดกลุ่มพฤติกรรม ไม่ใช่การระบุตัวบุคคลหรือการยืนยันว่าจะจ้างงาน</div></div>
-</div>
-<div class="panel" style="margin-top:13px"><h2>การเข้าชมล่าสุดพร้อมพฤติกรรม</h2><div class="scroll-hint">บนมือถือ เลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูข้อมูลทุกคอลัมน์</div><div id="behaviorSessions" class="tablewrap" tabindex="0" aria-label="ตารางพฤติกรรมผู้เข้าชม เลื่อนแนวนอนได้"></div></div>
-</div>
-
-</section><section class="dashboard-section">
-  <div class="section-heading"><span class="section-number">04</span><div><h2>ประวัติการเข้าชม</h2><p>รายการเข้าชมล่าสุดพร้อมแหล่งที่มาและอุปกรณ์</p></div></div>
-  <div class="panel" style="margin-top:13px"><h2>รายการเข้าชมล่าสุด</h2><div class="sub" style="margin:-5px 0 10px">บนมือถือสามารถเลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูคอลัมน์ทั้งหมด</div><div id="recent" class="tablewrap"></div></div>
-
 </section>
 <section class="dashboard-section">
-  <div class="section-heading"><span class="section-number">05</span><div><h2>เปรียบเทียบเว็บไซต์</h2><p>เปรียบเทียบจำนวนเข้าชมของเว็บไซต์ทั้ง 4 แห่ง</p></div></div>
-  <div class="panel"><h2>เปรียบเทียบสถิติแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div></div>
+ <div class="section-heading"><span class="section-number">03</span><div><h2>อุปกรณ์ที่ใช้เข้าชม</h2><p>มือถือ คอมพิวเตอร์ และแท็บเล็ต</p></div></div>
+ <div class="panel"><div id="devices"></div></div>
 </section>
-
+<section class="dashboard-section">
+ <div class="section-heading"><span class="section-number">04</span><div><h2>การกดช่องทางติดต่อ</h2><p>ดูว่าผู้เข้าชมกดติดต่อผ่านช่องทางไหน</p></div></div>
+ <div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="metric"><div class="label">จำนวนครั้งที่กดช่องทางติดต่อ</div><div class="value" id="contactClicks">—</div></div>
+  <div class="metric"><div class="label">คลิกดูรูปภาพ</div><div class="value" id="imageClicks">—</div></div>
+ </div>
+ <div class="panel"><h2>แยกตามช่องทางและเว็บไซต์</h2><div id="contactActions" class="tablewrap"></div></div>
+</section>
+<section class="dashboard-section">
+ <div class="section-heading"><span class="section-number">05</span><div><h2>รายละเอียดการเข้าชม</h2><p>ดูหน้าเว็บที่เข้าชม แหล่งที่มา และรายการย้อนหลัง</p></div></div>
+ <div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
+ <div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></div>
+ <div class="panel"><h2>รายการเข้าชมล่าสุด</h2><div id="recent" class="tablewrap"></div></div>
+</section>
+<section class="dashboard-section">
+ <div class="section-heading"><span class="section-number">06</span><div><h2>แนวโน้มการเข้าชม</h2><p>กราฟจำนวนการเปิดหน้าเว็บรายวัน</p></div></div>
+ <div class="panel"><div id="daily" class="daily"></div><div id="dailyHint" class="sub">แสดงจำนวนการเปิดหน้าเว็บในแต่ละวัน (เวลาไทย)</div></div>
+</section>
+<div class="hidden" aria-hidden="true">
+ <div id="popularImages"></div><div id="interestSummary"></div><div id="behaviorSessions"></div>
+</div>
 <p class="sub" style="margin-top:17px">หมายเหตุ: ผู้เข้าชมและจำนวนครั้งที่เข้าเป็นค่าประมาณจากรหัสในเบราว์เซอร์ ไม่ใช่จำนวนบุคคลจริง ผู้ที่ล้างข้อมูลเว็บไซต์หรือเปลี่ยนอุปกรณ์อาจถูกนับเป็นรายใหม่ และโปรแกรมปิดกั้นสคริปต์อาจทำให้ข้อมูลไม่ครบ</p>
 </section>
 </main>
@@ -291,7 +296,7 @@ async function load(){
   $('behaviorSessions').innerHTML=behaviorSessions.length?'<table><thead><tr><th>เวลา</th><th>เว็บไซต์</th><th>เวลาใช้งาน</th><th>หน้า</th><th>ภาพ</th><th>เลื่อน</th><th>ติดต่อ</th><th>ระดับ</th></tr></thead><tbody>'+behaviorSessions.map(x=>{const hasData=Number(x.duration_seconds||0)>0||Number(x.max_scroll_percent||0)>0||Number(x.image_clicks||0)>0||Number(x.contact_clicks||0)>0;const level=!hasData?'ข้อมูลยังไม่พอ':x.interest_level==='high'?'สนใจสูง':x.interest_level==='medium'?'สนใจปานกลาง':x.interest_level==='untracked'?'ข้อมูลยังไม่พอ':'สัญญาณต่ำ';const cls=x.interest_level==='high'?'interest-high':x.interest_level==='medium'?'interest-medium':'interest-low';return '<tr><td>'+new Date(x.started_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(x.display_name)+'</td><td>'+durationLabel(x.duration_seconds)+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.image_clicks)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td><td>'+fmt(x.contact_clicks)+'</td><td class="'+cls+'">'+level+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลเซสชันในช่วงเวลานี้</div>';
 
   const t=summary?.totals||{};
-  $('views').textContent=fmt(t.page_views);$('visitors').textContent=fmt(t.unique_visitors);$('sessions').textContent=fmt(t.sessions);$('siteCount').textContent=fmt(sel.value==='all'?sites.length:1);
+  $('viewsCopy').textContent=fmt(t.page_views);$('visitorsCopy').textContent=fmt(t.unique_visitors);$('sessionsCopy').textContent=fmt(t.sessions);$('siteCountCopy').textContent=fmt(sel.value==='all'?sites.length:1);
   const pages=summary.pages||[];
   $('pages').innerHTML=pages.length?'<table><thead><tr><th>หน้าเว็บไซต์</th><th>จำนวนครั้ง</th></tr></thead><tbody>'+pages.map(x=>'<tr><td>'+safe(x.page_path)+'</td><td>'+fmt(x.views)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
   renderBars('sources',summary.sources||[],'source');renderBars('devices',summary.devices||[],'device');renderDaily(summary.daily||[]);
