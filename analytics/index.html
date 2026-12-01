@@ -125,7 +125,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('th-TH');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const deviceName=s=>({'desktop':'คอมพิวเตอร์','tablet':'แท็บเล็ต','mobile':'มือถือ','unknown':'ไม่ทราบอุปกรณ์'}[s]||s);
-const sourceName=s=>{if(s==='direct')return 'เข้าตรง / ไม่ทราบแหล่งที่มา';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\.github\.io(\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\/+$/,'')]||((m[1]||'/').replace(/\/+$/,'')||'หน้าแรก'));return s;};
+const sourceName=s=>{if(s==='direct')return 'เข้าตรง / ไม่ทราบแหล่งที่มา';if(s==='todsapol-art.github.io')return 'เว็บไซต์ในเครือ Todsapol (ไม่ทราบหน้า)';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\.github\.io(\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\/+$/,'')]||((m[1]||'/').replace(/\/+$/,'')||'หน้าแรก'));return s;};
 const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 let sites=[];
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
