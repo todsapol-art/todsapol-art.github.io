@@ -64,8 +64,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 .dashboard-section>.panel,.dashboard-section>.cols{margin-top:12px}
 .dashboard-section .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dashboard-section .panel{min-width:0}
-#recent table{min-width:0;width:100%;table-layout:fixed}
-#recent th,#recent td{overflow-wrap:anywhere}
+#recent table{min-width:720px;width:720px;table-layout:auto}\n#recent th,#recent td{white-space:nowrap;overflow-wrap:normal}\n#recent th:nth-child(3),#recent td:nth-child(3){max-width:190px;overflow:hidden;text-overflow:ellipsis}\n#recent th:nth-child(4),#recent td:nth-child(4){max-width:190px;overflow:hidden;text-overflow:ellipsis}
 #recent th:first-child,#recent td:first-child{min-width:0;white-space:normal}
 #recent th:nth-child(n),#recent td:nth-child(n){min-width:0}
 #behaviorSessions table{min-width:0;width:100%;table-layout:fixed}
@@ -80,14 +79,12 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
  .metrics{gap:8px}
  .metric .value{font-size:24px}
  .dashboard-section .panel{padding:13px}
- #recent table,#behaviorSessions table{font-size:11px}
- #recent th,#recent td{padding:8px 4px}
+ #recent table,#behaviorSessions table{font-size:11px}\n #recent th,#recent td{padding:7px 6px}
  #behaviorSessions th,#behaviorSessions td{padding:8px 3px;font-size:10px}
  .barrow{grid-template-columns:minmax(72px,1fr) 1.5fr 28px;gap:6px;font-size:12px}
 }
 
-#recent table{min-width:0;width:100%;table-layout:fixed}
-#recent th,#recent td{min-width:0;overflow-wrap:anywhere}
+#recent table{min-width:720px;width:720px;table-layout:auto}\n#recent th,#recent td{min-width:0;white-space:nowrap}
 #sites table{min-width:0;width:100%}
 @media(max-width:700px){.dashboard-section .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-section{margin-top:20px}}
 </style>
@@ -124,8 +121,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <section class="dashboard-section">
  <div class="section-heading"><span class="section-number">03</span><div><h2>ระยะเวลาการเข้าชม</h2><p>ใช้เวลาอยู่บนเว็บไซต์เฉลี่ยเท่าไหร่</p></div></div>
  <div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-  <div class="metric"><div class="label">เวลาเฉลี่ยต่อเซสชันที่มีข้อมูลเวลา</div><div class="value" id="avgDuration">—</div></div>
-  <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div></div>
+  <div class="metric"><div class="label">เวลาเฉลี่ยต่อเซสชัน</div><div class="value" id="avgDuration">—</div><div class="muted-small" id="durationSample">คำนวณจาก — เซสชันที่มีข้อมูลเวลา</div></div>
+  <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div><div class="muted-small" id="scrollSample">คำนวณจาก — เซสชันที่มีข้อมูลการเลื่อน</div></div>
  </div>
  <div class="panel"><h2>หน้าที่ใช้เวลาดูนาน</h2><div id="behaviorPages" class="tablewrap"></div></div>
 </section>
@@ -273,8 +270,7 @@ async function load(){
   if(behaviorError)throw behaviorError;
   const bt=behavior?.totals||{};
   const durationLabel=seconds=>{const n=Number(seconds||0);if(n<60)return n+' วินาที';const m=Math.floor(n/60),s=n%60;return m+' นาที'+(s?' '+s+' วินาที':'')};
-  $('avgDuration').textContent=durationLabel(bt.avg_duration_seconds);
-  $('avgScroll').textContent=fmt(bt.avg_scroll_percent)+'%';
+  $('avgDuration').textContent=durationLabel(bt.avg_duration_seconds);\n  $('durationSample').textContent='คำนวณจาก '+fmt(bt.duration_sessions)+' เซสชันที่มีข้อมูลเวลา';\n  $('avgScroll').textContent=fmt(bt.avg_scroll_percent)+'%';\n  $('scrollSample').textContent='คำนวณจาก '+fmt(bt.scroll_sessions)+' เซสชันที่มีข้อมูลการเลื่อน';
   $('contactClicks').textContent=fmt(bt.contact_clicks);
   const bp=behavior?.pages||[];
   $('behaviorPages').innerHTML=bp.length?'<table><thead><tr><th>เว็บไซต์ / หน้า</th><th>เวลารวม</th><th>เลื่อนสูงสุด</th></tr></thead><tbody>'+bp.map(x=>'<tr><td>'+safe(x.display_name)+'<div class="muted-small">'+safe(x.page_path)+'</div></td><td>'+durationLabel(x.time_seconds)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลพฤติกรรมในช่วงเวลานี้</div>';
