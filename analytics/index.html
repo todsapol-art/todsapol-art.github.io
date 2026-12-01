@@ -112,8 +112,20 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <div class="metric"><div class="label">เว็บไซต์ที่เก็บข้อมูล</div><div class="value" id="siteCount">—</div></div>
 </div>
 <div class="sub">นับหนึ่งเซสชันต่อหนึ่งเว็บไซต์ แม้ผู้เข้าชมใช้เบราว์เซอร์เดิมเข้าเว็บไซต์ในเครือหลายแห่งก็จะแยกนับตามเว็บ</div>
-<section class="dashboard-section"><div class="section-heading"><span class="section-number">01</span><div><h2>ภาพรวมการเข้าชม</h2><p>แนวโน้มรายวันและหน้าที่ได้รับความสนใจ</p></div></div><div class="panel" style="margin-top:13px"><h2>แนวโน้มการเข้าชมรายวัน</h2><div id="daily" class="daily"></div><div class="panel" style="margin-top:13px"><div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div></section>
-<section class="dashboard-section"><div class="section-heading"><span class="section-number">02</span><div><h2>แหล่งที่มาและอุปกรณ์</h2><p>ผู้เข้าชมมาจากไหน และใช้อุปกรณ์อะไร</p></div></div><div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></section>
+
+<section class="dashboard-section">
+  <div class="section-heading"><span class="section-number">01</span><div><h2>ภาพรวมการเข้าชม</h2><p>แนวโน้มรายวันและหน้าที่ได้รับความสนใจ</p></div></div>
+  <div class="panel"><h2>แนวโน้มการเข้าชมรายวัน</h2><div id="daily" class="daily"></div><div id="dailyHint" class="sub">แสดงจำนวนการเปิดหน้าเว็บในแต่ละวัน (เวลาไทย)</div></div>
+  <div class="panel" style="margin-top:13px"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
+</section>
+<section class="dashboard-section">
+  <div class="section-heading"><span class="section-number">02</span><div><h2>แหล่งที่มาและอุปกรณ์</h2><p>ผู้เข้าชมมาจากไหน และใช้อุปกรณ์อะไร</p></div></div>
+  <div class="cols">
+    <div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></div>
+    <div class="panel"><h2>อุปกรณ์ที่ใช้เข้าชม</h2><div id="devices"></div></div>
+  </div>
+</section>
+
 <section class="dashboard-section">
   <div class="section-heading"><span class="section-number">03</span><div><h2>พฤติกรรมผู้เข้าชม</h2><p>เวลาอ่านหน้าเว็บ การเลื่อน และการคลิก</p></div></div>
   <div class="panel" style="margin-top:13px">
@@ -134,13 +146,15 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <div class="panel" style="margin-top:13px"><h2>การเข้าชมล่าสุดพร้อมพฤติกรรม</h2><div class="scroll-hint">บนมือถือ เลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูข้อมูลทุกคอลัมน์</div><div id="behaviorSessions" class="tablewrap" tabindex="0" aria-label="ตารางพฤติกรรมผู้เข้าชม เลื่อนแนวนอนได้"></div></div>
 </div>
 
-</section>
-<section class="dashboard-section">
+</section><section class="dashboard-section">
   <div class="section-heading"><span class="section-number">04</span><div><h2>ประวัติการเข้าชม</h2><p>รายการเข้าชมล่าสุดพร้อมแหล่งที่มาและอุปกรณ์</p></div></div>
   <div class="panel" style="margin-top:13px"><h2>รายการเข้าชมล่าสุด</h2><div class="sub" style="margin:-5px 0 10px">บนมือถือสามารถเลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูคอลัมน์ทั้งหมด</div><div id="recent" class="tablewrap"></div></div>
 
 </section>
-<section class="dashboard-section"><div class="section-heading"><span class="section-number">05</span><div><h2>เปรียบเทียบเว็บไซต์</h2><p>เปรียบเทียบจำนวนเข้าชมของเว็บไซต์ทั้ง 4 แห่ง</p></div></div><div class="panel" style="margin-top:13px"><h2>เปรียบเทียบสถิติแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div></section>
+<section class="dashboard-section">
+  <div class="section-heading"><span class="section-number">05</span><div><h2>เปรียบเทียบเว็บไซต์</h2><p>เปรียบเทียบจำนวนเข้าชมของเว็บไซต์ทั้ง 4 แห่ง</p></div></div>
+  <div class="panel"><h2>เปรียบเทียบสถิติแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div></div>
+</section>
 
 <p class="sub" style="margin-top:17px">หมายเหตุ: ผู้เข้าชมและจำนวนครั้งที่เข้าเป็นค่าประมาณจากรหัสในเบราว์เซอร์ ไม่ใช่จำนวนบุคคลจริง ผู้ที่ล้างข้อมูลเว็บไซต์หรือเปลี่ยนอุปกรณ์อาจถูกนับเป็นรายใหม่ และโปรแกรมปิดกั้นสคริปต์อาจทำให้ข้อมูลไม่ครบ</p>
 </section>
