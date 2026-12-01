@@ -112,11 +112,17 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <div id="status" class="notice">กำลังโหลดข้อมูล…</div>
 
 <section class="dashboard-section">
- <div class="section-heading"><span class="section-number">01</span><div><h2>อุปกรณ์ที่ใช้เข้าชม</h2><p>มือถือ คอมพิวเตอร์ และแท็บเล็ต</p></div></div>
+ <div class="section-heading"><span class="section-number">01</span><div><h2>รายละเอียดการเข้าชม</h2><p>ดูหน้าเว็บที่เข้าชม แหล่งที่มา และรายการย้อนหลัง</p></div></div>
+ <div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
+ <div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></div>
+ <div class="panel"><h2>รายการเข้าชมล่าสุด</h2><div id="recent" class="tablewrap"></div></div>
+</section>
+<section class="dashboard-section">
+ <div class="section-heading"><span class="section-number">02</span><div><h2>อุปกรณ์ที่ใช้เข้าชม</h2><p>มือถือ คอมพิวเตอร์ และแท็บเล็ต</p></div></div>
  <div class="panel"><div id="devices"></div></div>
 </section>
 <section class="dashboard-section">
- <div class="section-heading"><span class="section-number">02</span><div><h2>ระยะเวลาการเข้าชม</h2><p>ใช้เวลาอยู่บนเว็บไซต์เฉลี่ยเท่าไหร่</p></div></div>
+ <div class="section-heading"><span class="section-number">03</span><div><h2>ระยะเวลาการเข้าชม</h2><p>ใช้เวลาอยู่บนเว็บไซต์เฉลี่ยเท่าไหร่</p></div></div>
  <div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))">
   <div class="metric"><div class="label">เวลาเฉลี่ยต่อเซสชันที่มีข้อมูลเวลา</div><div class="value" id="avgDuration">—</div></div>
   <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div></div>
@@ -124,17 +130,11 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
  <div class="panel"><h2>หน้าที่ใช้เวลาดูนาน</h2><div id="behaviorPages" class="tablewrap"></div></div>
 </section>
 <section class="dashboard-section">
- <div class="section-heading"><span class="section-number">03</span><div><h2>การกดช่องทางติดต่อ</h2><p>ดูว่าผู้เข้าชมกดติดต่อผ่านช่องทางไหน</p></div></div>
+ <div class="section-heading"><span class="section-number">04</span><div><h2>การกดช่องทางติดต่อ</h2><p>ดูว่าผู้เข้าชมกดติดต่อผ่านช่องทางไหน</p></div></div>
  <div class="metrics" style="grid-template-columns:1fr">
   <div class="metric"><div class="label">จำนวนครั้งที่กดช่องทางติดต่อ</div><div class="value" id="contactClicks">—</div></div>
  </div>
  <div class="panel"><h2>แยกตามช่องทางและเว็บไซต์</h2><div id="contactActions" class="tablewrap"></div></div>
-</section>
-<section class="dashboard-section">
- <div class="section-heading"><span class="section-number">04</span><div><h2>รายละเอียดการเข้าชม</h2><p>ดูหน้าเว็บที่เข้าชม แหล่งที่มา และรายการย้อนหลัง</p></div></div>
- <div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
- <div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></div>
- <div class="panel"><h2>รายการเข้าชมล่าสุด</h2><div id="recent" class="tablewrap"></div></div>
 </section>
 <section class="dashboard-section">
  <div class="section-heading"><span class="section-number">05</span><div><h2>แนวโน้มการเข้าชม</h2><p>กราฟจำนวนการเปิดหน้าเว็บรายวัน</p></div></div>
