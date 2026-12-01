@@ -78,15 +78,16 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <div class="metrics">
 <div class="metric"><div class="label">จำนวนการเปิดหน้าเว็บ</div><div class="value" id="views">—</div></div>
 <div class="metric"><div class="label">ผู้เข้าชมโดยประมาณ</div><div class="value" id="visitors">—</div></div>
-<div class="metric"><div class="label">จำนวนครั้งที่เข้าเว็บไซต์</div><div class="value" id="sessions">—</div></div>
+<div class="metric"><div class="label">เซสชันแยกตามเว็บไซต์</div><div class="value" id="sessions">—</div></div>
 <div class="metric"><div class="label">เว็บไซต์ที่เก็บข้อมูล</div><div class="value" id="siteCount">—</div></div>
 </div>
+<div class="sub">นับหนึ่งเซสชันต่อหนึ่งเว็บไซต์ แม้ผู้เข้าชมใช้เบราว์เซอร์เดิมเข้าเว็บไซต์ในเครือหลายแห่งก็จะแยกนับตามเว็บ</div>
 
 <div class="panel" style="margin-top:13px">
 <h2>พฤติกรรมและความสนใจของผู้เข้าชม</h2>
 <div class="sub">ประเมินจากเวลาที่หน้าเว็บอยู่ในแท็บที่มองเห็น การเลื่อนหน้าจอ การคลิกภาพ และการกดติดต่อ ไม่ใช่การยืนยันความตั้งใจซื้อหรือจ้างงาน</div>
 <div class="metrics">
- <div class="metric"><div class="label">เวลาเฉลี่ยต่อการเข้าชม</div><div class="value" id="avgDuration">—</div></div>
+ <div class="metric"><div class="label">เวลาเฉลี่ย (เซสชันที่มีข้อมูลเวลา)</div><div class="value" id="avgDuration">—</div></div>
  <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div></div>
  <div class="metric"><div class="label">คลิกดูรูปภาพ</div><div class="value" id="imageClicks">—</div></div>
  <div class="metric"><div class="label">คลิกปุ่มติดต่อ</div><div class="value" id="contactClicks">—</div></div>
@@ -124,7 +125,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('th-TH');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const deviceName=s=>({'desktop':'คอมพิวเตอร์','tablet':'แท็บเล็ต','mobile':'มือถือ','unknown':'ไม่ทราบอุปกรณ์'}[s]||s);
-const sourceName=s=>s==='direct'?'เข้าตรง / ไม่ทราบแหล่งที่มา':s==='todsapol-art.github.io'?'เว็บไซต์ในเครือ Todsapol':s;
+const sourceName=s=>{if(s==='direct')return 'เข้าตรง / ไม่ทราบแหล่งที่มา';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\\.github\\.io(\\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\\/+$/,'')]||((m[1]||'/').replace(/\\/+$/,'')||'หน้าแรก'));return s;};
 const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 let sites=[];
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
@@ -236,7 +237,7 @@ async function load(){
   $('popularImages').innerHTML=images.length?'<table><thead><tr><th>ชื่อ/คำอธิบายภาพ</th><th>คลิก</th></tr></thead><tbody>'+images.map(x=>'<tr><td>'+safe(x.display_name)+'<div>'+safe(x.label)+'</div>'+(x.target?'<div class="muted-small">'+safe(x.target)+'</div>':'')+'</td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกภาพ</div>';
   const contacts=behavior?.contacts||[];
   $('contactActions').innerHTML=contacts.length?'<table><thead><tr><th>ปุ่ม/ช่องทาง</th><th>คลิก</th></tr></thead><tbody>'+contacts.map(x=>'<tr><td>'+safe(x.display_name)+'<div>'+safe(x.label)+'</div>'+(x.target?'<div class="muted-small">'+safe(x.target)+'</div>':'')+'</td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกปุ่มติดต่อ</div>';
-  $('interestSummary').innerHTML='<div class="barrow"><span class="interest-high">สนใจสูง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.high_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.high_interest)+'</b></div><div class="barrow"><span class="interest-medium">สนใจปานกลาง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.medium_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.medium_interest)+'</b></div><div class="barrow"><span class="interest-low">สัญญาณต่ำ</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.low_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.low_interest)+'</b></div><div class="sub">เซสชันที่มีข้อมูลพฤติกรรม: '+fmt(bt.tracked_sessions)+' · ยังไม่มีข้อมูลพอ: '+fmt(bt.untracked_sessions)+'</div>';
+  $('interestSummary').innerHTML='<div class="barrow"><span class="interest-high">สนใจสูง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.high_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.high_interest)+'</b></div><div class="barrow"><span class="interest-medium">สนใจปานกลาง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.medium_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.medium_interest)+'</b></div><div class="barrow"><span class="interest-low">สัญญาณต่ำ</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.low_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.low_interest)+'</b></div><div class="sub">เซสชันรายเว็บไซต์ที่มีข้อมูลพฤติกรรม: '+fmt(bt.tracked_sessions)+' · ยังไม่มีข้อมูลพอ: '+fmt(bt.untracked_sessions)+'</div>';
   const behaviorSessions=behavior?.recent_sessions||[];
   $('behaviorSessions').innerHTML=behaviorSessions.length?'<table><thead><tr><th>เวลา</th><th>เว็บไซต์</th><th>เวลาใช้งาน</th><th>หน้า</th><th>ภาพ</th><th>เลื่อน</th><th>ติดต่อ</th><th>ระดับ</th></tr></thead><tbody>'+behaviorSessions.map(x=>{const hasData=Number(x.duration_seconds||0)>0||Number(x.max_scroll_percent||0)>0||Number(x.image_clicks||0)>0||Number(x.contact_clicks||0)>0;const level=!hasData?'ข้อมูลยังไม่พอ':x.interest_level==='high'?'สนใจสูง':x.interest_level==='medium'?'สนใจปานกลาง':x.interest_level==='untracked'?'ข้อมูลยังไม่พอ':'สัญญาณต่ำ';const cls=x.interest_level==='high'?'interest-high':x.interest_level==='medium'?'interest-medium':'interest-low';return '<tr><td>'+new Date(x.started_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(x.display_name)+'</td><td>'+durationLabel(x.duration_seconds)+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.image_clicks)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td><td>'+fmt(x.contact_clicks)+'</td><td class="'+cls+'">'+level+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลเซสชันในช่วงเวลานี้</div>';
 
