@@ -55,6 +55,36 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 
 @media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
 @media(max-width:420px){main{padding:18px 12px 40px}.metric .value{font-size:25px}.panel,.metric{padding:14px}}
+
+.dashboard-section{margin-top:28px;padding-top:8px}
+.section-heading{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0 2px}
+.section-number{display:grid;place-items:center;flex:0 0 36px;height:36px;border:1px solid var(--line);border-radius:11px;color:var(--gold);font-size:12px;font-weight:800}
+.section-heading h2{font-size:20px;margin:0}
+.section-heading p{font-size:12px;color:var(--muted);margin:2px 0 0}
+.dashboard-section>.panel,.dashboard-section>.cols{margin-top:12px}
+.dashboard-section .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dashboard-section .panel{min-width:0}
+#recent table{min-width:0;width:100%;table-layout:fixed}
+#recent th,#recent td{overflow-wrap:anywhere}
+#recent th:first-child,#recent td:first-child{min-width:0;white-space:normal}
+#recent th:nth-child(n),#recent td:nth-child(n){min-width:0}
+#behaviorSessions table{min-width:0;width:100%;table-layout:fixed}
+#behaviorSessions th,#behaviorSessions td{white-space:normal;overflow-wrap:anywhere;padding:9px 5px;font-size:12px}
+#behaviorSessions th:first-child,#behaviorSessions td:first-child,
+#behaviorSessions th:nth-child(n),#behaviorSessions td:nth-child(n){min-width:0}
+@media(max-width:700px){
+ main{padding:16px 11px 38px}
+ .dashboard-section{margin-top:22px}
+ .section-heading h2{font-size:18px}
+ .dashboard-section .cols{grid-template-columns:1fr}
+ .metrics{gap:8px}
+ .metric .value{font-size:24px}
+ .dashboard-section .panel{padding:13px}
+ #recent table,#behaviorSessions table{font-size:11px}
+ #recent th,#recent td{padding:8px 4px}
+ #behaviorSessions th,#behaviorSessions td{padding:8px 3px;font-size:10px}
+ .barrow{grid-template-columns:minmax(72px,1fr) 1.5fr 28px;gap:6px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -82,9 +112,22 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <div class="metric"><div class="label">เว็บไซต์ที่เก็บข้อมูล</div><div class="value" id="siteCount">—</div></div>
 </div>
 <div class="sub">นับหนึ่งเซสชันต่อหนึ่งเว็บไซต์ แม้ผู้เข้าชมใช้เบราว์เซอร์เดิมเข้าเว็บไซต์ในเครือหลายแห่งก็จะแยกนับตามเว็บ</div>
+<section class="dashboard-section">
+  <div class="section-heading"><span class="section-number">01</span><div><h2>ภาพรวมการเข้าชม</h2><p>แนวโน้มรายวันและหน้าที่ได้รับความสนใจ</p></div></div>
+  <div class="panel" style="margin-top:13px"><h2>แนวโน้มการเข้าชมรายวัน</h2><div id="daily" class="daily"></div><div id="dailyHint" class="sub">แสดงจำนวนการเปิดหน้าเว็บในแต่ละวัน (เวลาไทย)</div></div>
 
-<div class="panel" style="margin-top:13px">
-<h2>พฤติกรรมและความสนใจของผู้เข้าชม</h2>
+  <div class="cols">
+<div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
+<div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div><h2 style="margin-top:23px">อุปกรณ์ที่ใช้เข้าชม</h2><div id="devices"></div></div>
+</div>
+
+  <div class="panel" style="margin-top:13px"><h2>เปรียบเทียบสถิติแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div></div>
+
+</section>
+<section class="dashboard-section">
+  <div class="section-heading"><span class="section-number">02</span><div><h2>พฤติกรรมผู้เข้าชม</h2><p>เวลาอ่านหน้าเว็บ การเลื่อน และการคลิก</p></div></div>
+  <div class="panel" style="margin-top:13px">
+<h2>สรุปพฤติกรรม</h2>
 <div class="sub">ประเมินจากเวลาที่หน้าเว็บอยู่ในแท็บที่มองเห็น การเลื่อนหน้าจอ การคลิกภาพ และการกดติดต่อ ไม่ใช่การยืนยันความตั้งใจซื้อหรือจ้างงาน</div>
 <div class="metrics">
  <div class="metric"><div class="label">เวลาเฉลี่ย (เซสชันที่มีข้อมูลเวลา)</div><div class="value" id="avgDuration">—</div></div>
@@ -100,13 +143,14 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 </div>
 <div class="panel" style="margin-top:13px"><h2>การเข้าชมล่าสุดพร้อมพฤติกรรม</h2><div class="scroll-hint">บนมือถือ เลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูข้อมูลทุกคอลัมน์</div><div id="behaviorSessions" class="tablewrap" tabindex="0" aria-label="ตารางพฤติกรรมผู้เข้าชม เลื่อนแนวนอนได้"></div></div>
 </div>
-<div class="panel" style="margin-top:13px"><h2>แนวโน้มการเข้าชมรายวัน</h2><div id="daily" class="daily"></div><div id="dailyHint" class="sub">แสดงจำนวนการเปิดหน้าเว็บในแต่ละวัน (เวลาไทย)</div></div>
-<div class="cols">
-<div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
-<div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div><h2 style="margin-top:23px">อุปกรณ์ที่ใช้เข้าชม</h2><div id="devices"></div></div>
-</div>
-<div class="panel" style="margin-top:13px"><h2>เปรียบเทียบสถิติแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div></div>
-<div class="panel" style="margin-top:13px"><h2>รายการเข้าชมล่าสุด</h2><div class="sub" style="margin:-5px 0 10px">บนมือถือสามารถเลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูคอลัมน์ทั้งหมด</div><div id="recent" class="tablewrap"></div></div>
+
+</section>
+<section class="dashboard-section">
+  <div class="section-heading"><span class="section-number">03</span><div><h2>ประวัติการเข้าชม</h2><p>รายการเข้าชมล่าสุดพร้อมแหล่งที่มาและอุปกรณ์</p></div></div>
+  <div class="panel" style="margin-top:13px"><h2>รายการเข้าชมล่าสุด</h2><div class="sub" style="margin:-5px 0 10px">บนมือถือสามารถเลื่อนตารางไปทางซ้ายหรือขวาเพื่อดูคอลัมน์ทั้งหมด</div><div id="recent" class="tablewrap"></div></div>
+
+</section>
+
 <p class="sub" style="margin-top:17px">หมายเหตุ: ผู้เข้าชมและจำนวนครั้งที่เข้าเป็นค่าประมาณจากรหัสในเบราว์เซอร์ ไม่ใช่จำนวนบุคคลจริง ผู้ที่ล้างข้อมูลเว็บไซต์หรือเปลี่ยนอุปกรณ์อาจถูกนับเป็นรายใหม่ และโปรแกรมปิดกั้นสคริปต์อาจทำให้ข้อมูลไม่ครบ</p>
 </section>
 </main>
