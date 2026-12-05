@@ -175,7 +175,7 @@ const siteOrder=['Todsapol Home','Todsapol Service','Todsapol Website','Pao the 
 const siteLabels={'Todsapol Home':'เว็บไซต์หลัก','Todsapol Service':'เว็บไซต์รับซ่อมและอนุรักษ์งานศิลปะ','Todsapol Website':'เว็บประวัติ','Pao the Barber':'เว็บตัดผม'};
 const siteDisplayName=s=>siteLabels[s]||s;
 const siteSort=(a,b)=>siteOrder.indexOf(a.display_name)-siteOrder.indexOf(b.display_name);
-const sourceName=s=>{if(s==='direct')return 'เข้าตรง / ไม่ทราบแหล่งที่มา';if(s==='todsapol-art.github.io')return 'เว็บไซต์ในเครือ Todsapol (ไม่ทราบหน้า)';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\.github\.io(\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\/+$/,'')]||((m[1]||'/').replace(/\/+$/,'')||'หน้าแรก'));return s;};
+const sourceName=s=>{if(s==='direct')return 'ไม่พบข้อมูลต้นทาง';if(s==='todsapol-art.github.io')return 'เว็บไซต์ในเครือ Todsapol (ไม่ทราบหน้า)';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\.github\.io(\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\/+$/,'')]||((m[1]||'/').replace(/\/+$/,'')||'หน้าแรก'));return s;};
 const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 let sites=[];
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
@@ -246,6 +246,7 @@ $('refresh').addEventListener('click',load);$('site').addEventListener('change',
 function renderBars(target,items,kind){
  const max=Math.max(1,...items.map(x=>Number(x.views||0)));
  $(target).innerHTML=items.length?items.map(x=>{const raw=kind==='device'?deviceName(x.device):sourceName(x.source);return '<div class="barrow"><span title="'+safe(raw)+'">'+safe(raw)+'</span><span class="bar"><i style="width:'+(Number(x.views||0)/max*100)+'%"></i></span><b>'+fmt(x.views)+'</b></div>'}).join(''):'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
+ if(kind==='source')$(target).insertAdjacentHTML('beforeend','<div class="muted-small" style="margin-top:10px">หมายเหตุ: “ไม่พบข้อมูลต้นทาง” รวมทั้งการเข้าโดยตรงและการเปิดผ่านแอป/เบราว์เซอร์ที่ไม่ส่ง Referrer จึงแยกสาเหตุจริงย้อนหลังไม่ได้</div>');
 }
 function renderDaily(items){
  const data=items||[],max=Math.max(1,...data.map(x=>Number(x.views||0)));
