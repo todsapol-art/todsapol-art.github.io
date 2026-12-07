@@ -91,6 +91,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 #recent table{min-width:720px;width:720px;table-layout:auto}
 #recent th,#recent td{min-width:0;white-space:nowrap}
 #sites table{min-width:0;width:100%}
+#contactRecent table{min-width:900px;width:900px}
+#contactRecent th,#contactRecent td{white-space:nowrap}
 @media(max-width:700px){.dashboard-section .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-section{margin-top:20px}}
 </style>
 </head>
@@ -141,6 +143,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
   <div class="metric"><div class="label">จำนวนครั้งที่กดช่องทางติดต่อ</div><div class="value" id="contactClicks">—</div></div>
  </div>
  <div class="panel"><h2>แยกตามช่องทางและเว็บไซต์</h2><div id="contactActions" class="tablewrap"></div></div>
+ <div class="panel"><h2>ประวัติการคลิกช่องทางติดต่อ</h2><p class="scroll-hint">แสดงวันและเวลาตามประเทศไทย เรียงจากรายการล่าสุด · สูงสุด 100 รายการ</p><div id="contactRecent" class="tablewrap"></div></div>
 </section>
 <section class="dashboard-section">
  <div class="section-heading"><span class="section-number">04</span><div><h2>อุปกรณ์ที่ใช้เข้าชม</h2><p>มือถือ คอมพิวเตอร์ และแท็บเล็ต</p></div></div>
@@ -289,6 +292,8 @@ async function load(){
   $('popularImages').innerHTML=images.length?'<table><thead><tr><th>ชื่อ/คำอธิบายภาพ</th><th>คลิก</th></tr></thead><tbody>'+images.map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'<div>'+safe(x.label)+'</div>'+(x.target?'<div class="muted-small">'+safe(x.target)+'</div>':'')+'</td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกภาพ</div>';
   const contacts=behavior?.contacts||[];
   $('contactActions').innerHTML=contacts.length?'<table><thead><tr><th>ปุ่ม/ช่องทาง</th><th>คลิก</th></tr></thead><tbody>'+contacts.map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'<div>'+safe(x.label)+'</div>'+(x.target?'<div class="muted-small">'+safe(x.target)+'</div>':'')+'</td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกปุ่มติดต่อ</div>';
+  const contactRecent=behavior?.recent_contacts||[];
+  $('contactRecent').innerHTML=contactRecent.length?'<table><thead><tr><th>วันที่</th><th>เวลา</th><th>เว็บไซต์</th><th>หน้าที่คลิก</th><th>ช่องทาง</th><th>ปลายทาง</th></tr></thead><tbody>'+contactRecent.map(x=>{const d=new Date(x.created_at);return '<tr><td>'+d.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric'})+'</td><td>'+d.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' น.</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+safe(x.page_path)+'</td><td>'+safe(x.label)+'</td><td>'+safe(x.target||'—')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีประวัติการคลิกในช่วงเวลานี้</div>';
   $('interestSummary').innerHTML='<div class="barrow"><span class="interest-high">สนใจสูง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.high_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.high_interest)+'</b></div><div class="barrow"><span class="interest-medium">สนใจปานกลาง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.medium_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.medium_interest)+'</b></div><div class="barrow"><span class="interest-low">สัญญาณต่ำ</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.low_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.low_interest)+'</b></div><div class="sub">เซสชันรายเว็บไซต์ที่มีข้อมูลพฤติกรรม: '+fmt(bt.tracked_sessions)+' · ยังไม่มีข้อมูลพอ: '+fmt(bt.untracked_sessions)+'</div>';
   const behaviorSessions=behavior?.recent_sessions||[];
   $('behaviorSessions').innerHTML=behaviorSessions.length?'<table><thead><tr><th>เวลา</th><th>เว็บไซต์</th><th>เวลาใช้งาน</th><th>หน้า</th><th>ภาพ</th><th>เลื่อน</th><th>ติดต่อ</th><th>ระดับ</th></tr></thead><tbody>'+behaviorSessions.map(x=>{const hasData=Number(x.duration_seconds||0)>0||Number(x.max_scroll_percent||0)>0||Number(x.image_clicks||0)>0||Number(x.contact_clicks||0)>0;const level=!hasData?'ข้อมูลยังไม่พอ':x.interest_level==='high'?'สนใจสูง':x.interest_level==='medium'?'สนใจปานกลาง':x.interest_level==='untracked'?'ข้อมูลยังไม่พอ':'สัญญาณต่ำ';const cls=x.interest_level==='high'?'interest-high':x.interest_level==='medium'?'interest-medium':'interest-low';return '<tr><td>'+new Date(x.started_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+durationLabel(x.duration_seconds)+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.image_clicks)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td><td>'+fmt(x.contact_clicks)+'</td><td class="'+cls+'">'+level+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลเซสชันในช่วงเวลานี้</div>';
