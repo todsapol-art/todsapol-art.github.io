@@ -93,6 +93,15 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 #sites table{min-width:0;width:100%}
 #contactRecent table{min-width:0;width:100%;table-layout:auto}
 #contactRecent th,#contactRecent td{white-space:nowrap}
+.page-title{font-weight:600}
+.page-section-details{margin-top:5px;font-size:12px;color:var(--muted)}
+.page-section-details summary{cursor:pointer;color:var(--gold);list-style-position:inside}
+.page-section-details ul{margin:6px 0 2px;padding:0 0 0 22px}
+.page-section-details li{padding:2px 0}
+.page-section-details li span{color:var(--text);margin-left:5px}
+#pages table{min-width:0;width:100%}
+#pages th:last-child,#pages td:last-child{text-align:right;white-space:nowrap}
+#pages td:first-child{width:78%}
 #contactPagination button:disabled{opacity:.35;cursor:not-allowed}
 .table-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .table-panel-heading h2{margin:0}
@@ -213,10 +222,12 @@ const siteDisplayName=s=>siteLabels[s]||s;
 const siteSort=(a,b)=>siteOrder.indexOf(a.display_name)-siteOrder.indexOf(b.display_name);
 const sourceName=s=>{
  const v=String(s||'').toLowerCase();
- if(v==='direct'||!v)return 'ไม่พบข้อมูลแหล่งที่มา';
- if(v==='www.google.com'||v==='google.com'||v==='google.co.th')return 'Google / การค้นหาผ่าน Google';
- if(v==='m.facebook.com'||v==='www.facebook.com'||v==='facebook.com')return 'Facebook';
- if(v==='l.instagram.com'||v==='www.instagram.com'||v==='instagram.com')return 'Instagram';
+ if(v==='direct'||!v)return 'ไม่ทราบแหล่งที่มา';
+ if(v==='google'||v==='www.google.com'||v==='google.com'||v==='google.co.th')return 'Google';
+ if(v==='facebook'||v==='m.facebook.com'||v==='www.facebook.com'||v==='facebook.com')return 'Facebook';
+ if(v==='instagram'||v==='l.instagram.com'||v==='www.instagram.com'||v==='instagram.com')return 'Instagram';
+ if(v==='line')return 'LINE';
+ if(v==='internal')return 'เว็บไซต์ในเครือ Todsapol';
  const internal=v.match(/^todsapol-art\.github\.io(\/[^?#]*)?/);
  if(internal){
   const path=(internal[1]||'/').replace(/\/+$/,'')||'/';
@@ -430,7 +441,14 @@ async function load(){
   const t=summary?.totals||{};
   $('viewsCopy').textContent=fmt(t.page_views);$('visitorsCopy').textContent=fmt(t.unique_visitors);$('sessionsCopy').textContent=fmt(t.sessions);$('siteCountCopy').textContent=fmt(sel.value==='all'?sites.length:1);
   const pages=summary.pages||[];
-  $('pages').innerHTML=pages.length?'<table><thead><tr><th>เว็บไซต์และหน้าที่เข้าชม</th><th>จำนวนครั้ง</th></tr></thead><tbody>'+pages.map(x=>'<tr><td>'+safe(pageName(x.page_path))+'</td><td>'+fmt(x.views)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
+  const pageSections=summary.page_sections||[];
+  const sectionLabels={about:'เกี่ยวกับ',works:'ผลงาน',home:'หน้าแรก',contact:'ติดต่อ','before-after':'ตัวอย่างก่อนและหลัง'};
+  const groupedPages=pages.map(x=>{
+   const sections=pageSections.filter(s=>s.base_path===x.page_path);
+   const detail=sections.length?'<details class="page-section-details"><summary>ดูส่วนที่เข้าชม ('+fmt(sections.reduce((n,s)=>n+Number(s.views||0),0))+' ครั้ง)</summary><ul>'+sections.map(s=>'<li>'+safe(sectionLabels[s.section]||s.section)+' <span>'+fmt(s.views)+' ครั้ง</span></li>').join('')+'</ul></details>':'';
+   return '<tr><td><div class="page-title">'+safe(pageName(x.page_path).replace(/ · หน้าหลัก$/,''))+'</div>'+detail+'</td><td>'+fmt(x.views)+'</td></tr>';
+  });
+  $('pages').innerHTML=pages.length?'<table><thead><tr><th>เว็บไซต์ / หน้าเว็บ</th><th>เข้าชมรวม</th></tr></thead><tbody>'+groupedPages.join('')+'</tbody></table><div class="muted-small" style="margin-top:10px">ยอดเข้าชมรวมส่วนต่าง ๆ ในหน้าเดียวกันแล้ว กด “ดูส่วนที่เข้าชม” หากต้องการดูรายละเอียด</div>':'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
   renderBars('sources',summary.sources||[],'source');renderBars('devices',summary.devices||[],'device');renderDaily(summary.daily||[]);
   $('sites').innerHTML='<table><thead><tr><th>เว็บไซต์</th><th>เปิดหน้าเว็บ</th><th>ผู้เข้าชมโดยประมาณ</th></tr></thead><tbody>'+(summary.sites||[]).slice().sort(siteSort).map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.visitors)+'</td></tr>').join('')+'</tbody></table>';
   recentRows=summary.recent||[];
