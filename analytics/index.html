@@ -94,6 +94,13 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 #contactRecent table{min-width:0;width:100%;table-layout:auto}
 #contactRecent th,#contactRecent td{white-space:nowrap}
 #contactPagination button:disabled{opacity:.35;cursor:not-allowed}
+.table-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.table-panel-heading h2{margin:0}
+.table-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}
+.table-pagination button:disabled{opacity:.35;cursor:not-allowed}
+.table-pagination button{padding:8px 12px;font-size:13px}
+@media(max-width:420px){.table-pagination button{padding:7px 9px;font-size:12px}.table-panel-heading .sub{font-size:11px}}
+
 @media(max-width:700px){.dashboard-section .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-section{margin-top:20px}}
 </style>
 </head>
@@ -127,7 +134,11 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
  <div class="panel"><h2>เปรียบเทียบจำนวนผู้เข้าชมแต่ละเว็บไซต์</h2><div id="sites" class="tablewrap"></div>
  <div class="panel"><h2>หน้าที่มีผู้เข้าชมมากที่สุด</h2><div id="pages" class="tablewrap"></div></div>
  <div class="panel"><h2>แหล่งที่มาของผู้เข้าชม</h2><div id="sources"></div></div>
- <div class="panel"><h2>รายการเข้าชมล่าสุด</h2><div id="recent" class="tablewrap"></div></div>
+ <div class="panel" id="recentPanel">
+  <div class="table-panel-heading"><h2>รายการเข้าชมล่าสุด</h2><span class="sub" id="recentPageInfo">—</span></div>
+  <div id="recent" class="tablewrap"></div>
+  <div class="table-pagination"><button id="recentPrev" type="button">← ก่อนหน้า</button><span class="sub" id="recentPageLabel">หน้า 1 / 1</span><button id="recentNext" type="button">ถัดไป →</button></div>
+ </div>
 </section>
 <section class="dashboard-section">
  <div class="section-heading"><span class="section-number">02</span><div><h2>ระยะเวลาการเข้าชม</h2><p>ใช้เวลาอยู่บนเว็บไซต์เฉลี่ยเท่าไหร่</p></div></div>
@@ -136,7 +147,12 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
   <div class="metric"><div class="label">ความลึกการเลื่อนเฉลี่ย</div><div class="value" id="avgScroll">—</div><div class="muted-small" id="scrollSample">คำนวณจาก — เซสชันที่มีข้อมูลการเลื่อน</div></div>
  </div>
  <div class="panel"><h2>หน้าที่ใช้เวลาดูนาน</h2><div id="behaviorPages" class="tablewrap"></div></div>
- <div class="panel"><h2>เวลาเข้าชมแยกตามเซสชัน</h2><p class="scroll-hint">แสดงเวลาใช้งานเป็นวินาทีของแต่ละเซสชัน พร้อมหน้าเว็บและพฤติกรรมที่ตรวจพบ</p><div id="behaviorSessions" class="tablewrap"></div></div>
+ <div class="panel" id="behaviorSessionsPanel">
+  <div class="table-panel-heading"><h2>เวลาเข้าชมแยกตามเซสชัน</h2><span class="sub" id="behaviorPageInfo">—</span></div>
+  <p class="scroll-hint">แสดงเวลาใช้งานเป็นวินาทีของแต่ละเซสชัน พร้อมหน้าเว็บและพฤติกรรมที่ตรวจพบ</p>
+  <div id="behaviorSessions" class="tablewrap"></div>
+  <div class="table-pagination"><button id="behaviorPrev" type="button">← ก่อนหน้า</button><span class="sub" id="behaviorPageLabel">หน้า 1 / 1</span><button id="behaviorNext" type="button">ถัดไป →</button></div>
+ </div>
 </section>
 <section class="dashboard-section">
  <div class="section-heading"><span class="section-number">03</span><div><h2>การกดช่องทางติดต่อ</h2><p>ดูว่าผู้เข้าชมกดติดต่อผ่านช่องทางไหน</p></div></div>
@@ -192,6 +208,8 @@ let sites=[];
 let contactHistoryPage=1;
 const CONTACT_PAGE_SIZE=10;
 let contactHistoryRows=[];
+const TABLE_PAGE_SIZE=10;
+let recentRows=[],recentPage=1,behaviorSessionRows=[],behaviorSessionPage=1;
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
 let cooldownInterval=null;
 function startSendCooldown(until,label){
@@ -262,6 +280,25 @@ function renderBars(target,items,kind){
  $(target).innerHTML=items.length?items.map(x=>{const raw=kind==='device'?deviceName(x.device):sourceName(x.source);return '<div class="barrow"><span title="'+safe(raw)+'">'+safe(raw)+'</span><span class="bar"><i style="width:'+(Number(x.views||0)/max*100)+'%"></i></span><b>'+fmt(x.views)+'</b></div>'}).join(''):'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
  if(kind==='source')$(target).insertAdjacentHTML('beforeend','<div class="muted-small" style="margin-top:10px">หมายเหตุ: “ไม่พบข้อมูลต้นทาง” รวมทั้งการเข้าโดยตรงและการเปิดผ่านแอป/เบราว์เซอร์ที่ไม่ส่ง Referrer จึงแยกสาเหตุจริงย้อนหลังไม่ได้</div>');
 }
+function renderPagedTable(kind){
+ const isRecent=kind==='recent';
+ const rows=isRecent?recentRows:behaviorSessionRows;
+ const page=isRecent?recentPage:behaviorSessionPage;
+ const prefix=isRecent?'recent':'behavior';
+ const total=rows.length,pages=Math.max(1,Math.ceil(total/TABLE_PAGE_SIZE));
+ const current=Math.min(Math.max(1,page),pages);
+ if(isRecent)recentPage=current;else behaviorSessionPage=current;
+ const slice=rows.slice((current-1)*TABLE_PAGE_SIZE,current*TABLE_PAGE_SIZE);
+ $(prefix+'PageInfo').textContent='ทั้งหมด '+fmt(total)+' รายการ';
+ $(prefix+'PageLabel').textContent='หน้า '+fmt(current)+' / '+fmt(pages);
+ $(prefix+'Prev').disabled=current<=1;
+ $(prefix+'Next').disabled=current>=pages;
+ if(isRecent){
+  $('recent').innerHTML=slice.length?'<table><thead><tr><th>วันและเวลา</th><th>เว็บไซต์</th><th>หน้า</th><th>แหล่งที่มา</th><th>อุปกรณ์</th></tr></thead><tbody>'+slice.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+safe(x.page_path)+'</td><td>'+safe(sourceName(x.source))+'</td><td>'+safe(deviceName(x.device_type))+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีรายการเข้าชม</div>';
+ }else{
+  $('behaviorSessions').innerHTML=slice.length?'<table><thead><tr><th>เวลา</th><th>เว็บไซต์</th><th>เวลาใช้งาน</th><th>หน้า</th><th>ภาพ</th><th>เลื่อน</th><th>ติดต่อ</th><th>ระดับ</th></tr></thead><tbody>'+slice.map(x=>{const hasData=Number(x.duration_seconds||0)>0||Number(x.max_scroll_percent||0)>0||Number(x.image_clicks||0)>0||Number(x.contact_clicks||0)>0;const level=!hasData?'ข้อมูลยังไม่พอ':x.interest_level==='high'?'สนใจสูง':x.interest_level==='medium'?'สนใจปานกลาง':x.interest_level==='untracked'?'ข้อมูลยังไม่พอ':'สัญญาณต่ำ';const cls=x.interest_level==='high'?'interest-high':x.interest_level==='medium'?'interest-medium':'interest-low';return '<tr><td>'+new Date(x.started_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+durationLabel(x.duration_seconds)+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.image_clicks)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td><td>'+fmt(x.contact_clicks)+'</td><td class="'+cls+'">'+level+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลเซสชันในช่วงเวลานี้</div>';
+ }
+}
 function renderContactHistory(){
  const total=contactHistoryRows.length;
  const pages=Math.max(1,Math.ceil(total/CONTACT_PAGE_SIZE));
@@ -275,6 +312,11 @@ function renderContactHistory(){
  $('contactRecent').innerHTML=rows.length?'<table><thead><tr><th>วันที่</th><th>เวลา</th><th>เว็บไซต์</th><th>ช่องทาง</th></tr></thead><tbody>'+rows.map(x=>{const d=new Date(x.created_at);return '<tr><td>'+d.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric'})+'</td><td>'+d.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' น.</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+safe(x.label)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีประวัติการคลิกช่องทางติดต่อในช่วงเวลานี้</div>';
 }
 $('contactPrev').addEventListener('click',()=>{if(contactHistoryPage>1){contactHistoryPage--;renderContactHistory()}});
+$('recentPrev').addEventListener('click',()=>{if(recentPage>1){recentPage--;renderPagedTable('recent')}});
+$('recentNext').addEventListener('click',()=>{if(recentPage<Math.ceil(recentRows.length/TABLE_PAGE_SIZE)){recentPage++;renderPagedTable('recent')}});
+$('behaviorPrev').addEventListener('click',()=>{if(behaviorSessionPage>1){behaviorSessionPage--;renderPagedTable('behavior')}});
+$('behaviorNext').addEventListener('click',()=>{if(behaviorSessionPage<Math.ceil(behaviorSessionRows.length/TABLE_PAGE_SIZE)){behaviorSessionPage++;renderPagedTable('behavior')}});
+
 $('contactNext').addEventListener('click',()=>{if(contactHistoryPage<Math.ceil(contactHistoryRows.length/CONTACT_PAGE_SIZE)){contactHistoryPage++;renderContactHistory()}});
 function renderDaily(items){
  const data=items||[],max=Math.max(1,...data.map(x=>Number(x.views||0)));
@@ -321,8 +363,9 @@ async function load(){
   contactHistoryPage=1;
   renderContactHistory();
   $('interestSummary').innerHTML='<div class="barrow"><span class="interest-high">สนใจสูง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.high_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.high_interest)+'</b></div><div class="barrow"><span class="interest-medium">สนใจปานกลาง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.medium_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.medium_interest)+'</b></div><div class="barrow"><span class="interest-low">สัญญาณต่ำ</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.low_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.low_interest)+'</b></div><div class="sub">เซสชันรายเว็บไซต์ที่มีข้อมูลพฤติกรรม: '+fmt(bt.tracked_sessions)+' · ยังไม่มีข้อมูลพอ: '+fmt(bt.untracked_sessions)+'</div>';
-  const behaviorSessions=behavior?.recent_sessions||[];
-  $('behaviorSessions').innerHTML=behaviorSessions.length?'<table><thead><tr><th>เวลา</th><th>เว็บไซต์</th><th>เวลาใช้งาน</th><th>หน้า</th><th>ภาพ</th><th>เลื่อน</th><th>ติดต่อ</th><th>ระดับ</th></tr></thead><tbody>'+behaviorSessions.map(x=>{const hasData=Number(x.duration_seconds||0)>0||Number(x.max_scroll_percent||0)>0||Number(x.image_clicks||0)>0||Number(x.contact_clicks||0)>0;const level=!hasData?'ข้อมูลยังไม่พอ':x.interest_level==='high'?'สนใจสูง':x.interest_level==='medium'?'สนใจปานกลาง':x.interest_level==='untracked'?'ข้อมูลยังไม่พอ':'สัญญาณต่ำ';const cls=x.interest_level==='high'?'interest-high':x.interest_level==='medium'?'interest-medium':'interest-low';return '<tr><td>'+new Date(x.started_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+durationLabel(x.duration_seconds)+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.image_clicks)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td><td>'+fmt(x.contact_clicks)+'</td><td class="'+cls+'">'+level+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลเซสชันในช่วงเวลานี้</div>';
+  behaviorSessionRows=behavior?.recent_sessions||[];
+  behaviorSessionPage=1;
+  renderPagedTable('behavior');
 
   const t=summary?.totals||{};
   $('viewsCopy').textContent=fmt(t.page_views);$('visitorsCopy').textContent=fmt(t.unique_visitors);$('sessionsCopy').textContent=fmt(t.sessions);$('siteCountCopy').textContent=fmt(sel.value==='all'?sites.length:1);
@@ -330,9 +373,10 @@ async function load(){
   $('pages').innerHTML=pages.length?'<table><thead><tr><th>หน้าเว็บไซต์</th><th>จำนวนครั้ง</th></tr></thead><tbody>'+pages.map(x=>'<tr><td>'+safe(x.page_path)+'</td><td>'+fmt(x.views)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
   renderBars('sources',summary.sources||[],'source');renderBars('devices',summary.devices||[],'device');renderDaily(summary.daily||[]);
   $('sites').innerHTML='<table><thead><tr><th>เว็บไซต์</th><th>เปิดหน้าเว็บ</th><th>ผู้เข้าชมโดยประมาณ</th></tr></thead><tbody>'+(summary.sites||[]).slice().sort(siteSort).map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.visitors)+'</td></tr>').join('')+'</tbody></table>';
-  const recent=summary.recent||[];
-  $('recent').innerHTML=recent.length?'<table><thead><tr><th>วันและเวลา</th><th>เว็บไซต์</th><th>หน้า</th><th>แหล่งที่มา</th><th>อุปกรณ์</th></tr></thead><tbody>'+recent.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+safe(x.page_path)+'</td><td>'+safe(sourceName(x.source))+'</td><td>'+safe(deviceName(x.device_type))+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีรายการเข้าชม</div>';
-  message('อัปเดตล่าสุด '+new Date().toLocaleString('th-TH')+' · '+fmt(t.page_views)+' ครั้ง');
+  recentRows=summary.recent||[];
+  recentPage=1;
+  renderPagedTable('recent');
+    message('อัปเดตล่าสุด '+new Date().toLocaleString('th-TH')+' · '+fmt(t.page_views)+' ครั้ง');
  }catch(e){message('โหลดข้อมูลไม่สำเร็จ: '+e.message,true)}
 }
 sessionCheck();
