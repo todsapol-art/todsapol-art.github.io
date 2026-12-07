@@ -203,7 +203,38 @@ const siteOrder=['Todsapol Home','Todsapol Service','Todsapol Website','Pao the 
 const siteLabels={'Todsapol Home':'เว็บไซต์หลัก','Todsapol Service':'เว็บไซต์รับซ่อมและอนุรักษ์งานศิลปะ','Todsapol Website':'เว็บประวัติ','Pao the Barber':'เว็บตัดผม'};
 const siteDisplayName=s=>siteLabels[s]||s;
 const siteSort=(a,b)=>siteOrder.indexOf(a.display_name)-siteOrder.indexOf(b.display_name);
-const sourceName=s=>{if(s==='direct')return 'ไม่พบข้อมูลต้นทาง';if(s==='todsapol-art.github.io')return 'เว็บไซต์ในเครือ Todsapol (ไม่ทราบหน้า)';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\.github\.io(\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\/+$/,'')]||((m[1]||'/').replace(/\/+$/,'')||'หน้าแรก'));return s;};
+const sourceName=s=>{
+ const v=String(s||'').toLowerCase();
+ if(v==='direct'||!v)return 'ไม่พบข้อมูลแหล่งที่มา';
+ if(v==='www.google.com'||v==='google.com'||v==='google.co.th')return 'Google / การค้นหาผ่าน Google';
+ if(v==='m.facebook.com'||v==='www.facebook.com'||v==='facebook.com')return 'Facebook';
+ if(v==='l.instagram.com'||v==='www.instagram.com'||v==='instagram.com')return 'Instagram';
+ const internal=v.match(/^todsapol-art\.github\.io(\/[^?#]*)?/);
+ if(internal){
+  const path=(internal[1]||'/').replace(/\/+$/,'')||'/';
+  const names={'/':'เว็บไซต์หลัก','/todsapol-website':'เว็บประวัติและผลงาน','/todsapol-service':'เว็บบริการซ่อมและอนุรักษ์งานศิลปะ','/pao-barber':'เว็บร้านตัดผม'};
+  return path==='/'?'เข้าจากหน้าแรกของเว็บไซต์ในเครือ':('เข้าต่อจาก '+(names[path]||'หน้าอื่นในเว็บไซต์ของเรา'));
+ }
+ if(v.includes('google.'))return 'Google / การค้นหาผ่าน Google';
+ if(v.includes('facebook.'))return 'Facebook';
+ if(v.includes('instagram.'))return 'Instagram';
+ if(v.includes('line.me')||v.includes('line.'))return 'LINE';
+ try{return 'เว็บไซต์ภายนอก: '+new URL(v.startsWith('http')?v:'https://'+v).hostname.replace(/^www\./,'')}catch(_){return 'เว็บไซต์ภายนอก'}
+};
+const pageName=p=>{
+ const raw=String(p||'/');
+ const clean=raw.split('?')[0];
+ const [path,hashPart]=clean.split('#');
+ const base=(path||'/').replace(/\/+$/,'')||'/';
+ const site=base==='/todsapol-website'?'เว็บประวัติและผลงาน':base==='/todsapol-service'?'เว็บบริการซ่อมและอนุรักษ์งานศิลปะ':base==='/pao-barber'?'เว็บร้านตัดผม':base==='/'?'เว็บไซต์หลัก':'เว็บไซต์';
+ const section={'about':'ส่วนเกี่ยวกับ','works':'ส่วนผลงาน','home':'หน้าแรก','contact':'ส่วนติดต่อ','before-after':'ตัวอย่างก่อนและหลัง'};
+ if(hashPart&&section[hashPart])return site+' · '+section[hashPart];
+ if(base==='/todsapol-website')return site+' · หน้าหลัก';
+ if(base==='/todsapol-service')return site+' · หน้าหลัก';
+ if(base==='/pao-barber')return site+' · หน้าหลัก';
+ if(base==='/')return site+' · หน้าหลัก';
+ return site+' · '+base.split('/').filter(Boolean).join(' / ');
+};
 const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 let sites=[];
 let contactHistoryPage=1;
@@ -371,7 +402,7 @@ async function load(){
   const t=summary?.totals||{};
   $('viewsCopy').textContent=fmt(t.page_views);$('visitorsCopy').textContent=fmt(t.unique_visitors);$('sessionsCopy').textContent=fmt(t.sessions);$('siteCountCopy').textContent=fmt(sel.value==='all'?sites.length:1);
   const pages=summary.pages||[];
-  $('pages').innerHTML=pages.length?'<table><thead><tr><th>หน้าเว็บไซต์</th><th>จำนวนครั้ง</th></tr></thead><tbody>'+pages.map(x=>'<tr><td>'+safe(x.page_path)+'</td><td>'+fmt(x.views)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
+  $('pages').innerHTML=pages.length?'<table><thead><tr><th>เว็บไซต์และหน้าที่เข้าชม</th><th>จำนวนครั้ง</th></tr></thead><tbody>'+pages.map(x=>'<tr><td>'+safe(pageName(x.page_path))+'</td><td>'+fmt(x.views)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
   renderBars('sources',summary.sources||[],'source');renderBars('devices',summary.devices||[],'device');renderDaily(summary.daily||[]);
   $('sites').innerHTML='<table><thead><tr><th>เว็บไซต์</th><th>เปิดหน้าเว็บ</th><th>ผู้เข้าชมโดยประมาณ</th></tr></thead><tbody>'+(summary.sites||[]).slice().sort(siteSort).map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.visitors)+'</td></tr>').join('')+'</tbody></table>';
   recentRows=summary.recent||[];
