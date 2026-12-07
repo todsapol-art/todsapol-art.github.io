@@ -120,7 +120,15 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 <select id="period" aria-label="เลือกช่วงเวลา"><option value="1">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option><option value="all">ตั้งแต่เริ่มเก็บข้อมูล</option></select>
 <button class="primary" id="refresh">รีเฟรชข้อมูล</button>
 </div>
-<div class="notice">ระบบไม่นับการเข้าชมจากเบราว์เซอร์ที่ตั้งค่าเป็นอุปกรณ์เจ้าของเว็บไซต์ เพื่อไม่ให้ยอดของคุณปะปนกับผู้เข้าชมทั่วไป</div>
+<div class="panel" id="ownerDevicePanel" style="margin:12px 0">
+ <h2>ตั้งค่าไม่นับการเข้าชมจากเครื่องนี้</h2>
+ <p class="sub" style="margin:0 0 10px">เมื่อเปิดใช้งาน ระบบจะหยุดส่งสถิติจากเบราว์เซอร์นี้ไปยังทั้ง 4 เว็บไซต์ในเครือ โดยมีผลกับเว็บที่อยู่บน todsapol-art.github.io ในเบราว์เซอร์เดียวกัน</p>
+ <div id="ownerDeviceStatus" class="notice" role="status">กำลังตรวจสอบการตั้งค่า…</div>
+ <div class="controls" style="margin:8px 0 0">
+  <button class="primary" id="ownerExcludeEnable" type="button">เปิดไม่นับเครื่องนี้</button>
+  <button id="ownerExcludeDisable" type="button">กลับมานับเครื่องนี้</button>
+ </div>
+</div>
 <div id="status" class="notice">กำลังโหลดข้อมูล…</div>
 
 <section class="dashboard-section">
@@ -307,6 +315,26 @@ supabase.auth.onAuthStateChange((event,session)=>{
  }
 });
 $('refresh').addEventListener('click',load);$('site').addEventListener('change',load);$('period').addEventListener('change',load);
+const OWNER_EXCLUDE_KEY='todsapol_analytics_exclude';
+function refreshOwnerDeviceSetting(){
+ const enabled=localStorage.getItem(OWNER_EXCLUDE_KEY)==='1';
+ $('ownerDeviceStatus').textContent=enabled
+  ?'เปิดอยู่: เครื่องนี้จะไม่ส่งข้อมูลเข้าชมจากทุกเว็บไซต์ในเครือ'
+  :'ปิดอยู่: การเข้าชมจากเครื่องนี้อาจถูกส่งเข้าไปเก็บสถิติ';
+ $('ownerExcludeEnable').disabled=enabled;
+ $('ownerExcludeDisable').disabled=!enabled;
+}
+$('ownerExcludeEnable').addEventListener('click',()=>{
+ localStorage.setItem(OWNER_EXCLUDE_KEY,'1');
+ refreshOwnerDeviceSetting();
+ message('เปิดการไม่นับเครื่องนี้แล้ว ทุกเว็บไซต์ในเครือจะหยุดส่งสถิติจากเบราว์เซอร์นี้');
+});
+$('ownerExcludeDisable').addEventListener('click',()=>{
+ localStorage.removeItem(OWNER_EXCLUDE_KEY);
+ refreshOwnerDeviceSetting();
+ message('ยกเลิกการไม่นับเครื่องนี้แล้ว การเข้าชมจากเบราว์เซอร์นี้จะกลับมาถูกเก็บสถิติ');
+});
+refreshOwnerDeviceSetting();
 function renderBars(target,items,kind){
  const max=Math.max(1,...items.map(x=>Number(x.views||0)));
  $(target).innerHTML=items.length?items.map(x=>{const raw=kind==='device'?deviceName(x.device):sourceName(x.source);return '<div class="barrow"><span title="'+safe(raw)+'">'+safe(raw)+'</span><span class="bar"><i style="width:'+(Number(x.views||0)/max*100)+'%"></i></span><b>'+fmt(x.views)+'</b></div>'}).join(''):'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
