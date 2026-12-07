@@ -91,8 +91,9 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
 #recent table{min-width:720px;width:720px;table-layout:auto}
 #recent th,#recent td{min-width:0;white-space:nowrap}
 #sites table{min-width:0;width:100%}
-#contactRecent table{min-width:900px;width:900px}
+#contactRecent table{min-width:0;width:100%;table-layout:auto}
 #contactRecent th,#contactRecent td{white-space:nowrap}
+#contactPagination button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:700px){.dashboard-section .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-section{margin-top:20px}}
 </style>
 </head>
@@ -143,7 +144,14 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}th,td{t
   <div class="metric"><div class="label">จำนวนครั้งที่กดช่องทางติดต่อ</div><div class="value" id="contactClicks">—</div></div>
  </div>
  <div class="panel"><h2>แยกตามช่องทางและเว็บไซต์</h2><div id="contactActions" class="tablewrap"></div></div>
- <div class="panel"><h2>ประวัติการคลิกช่องทางติดต่อ</h2><p class="scroll-hint">แสดงวันและเวลาตามประเทศไทย เรียงจากรายการล่าสุด · สูงสุด 100 รายการ</p><div id="contactRecent" class="tablewrap"></div></div>
+ <div class="panel" id="contactHistoryPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">ประวัติการคลิกช่องทางติดต่อ</h2><span class="sub" id="contactPageInfo">—</span></div>
+  <p class="scroll-hint">แสดงครั้งละ 10 รายการ เรียงจากล่าสุดก่อน</p>
+  <div id="contactRecent" class="tablewrap"></div>
+  <div id="contactPagination" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px">
+   <button id="contactPrev" type="button">← ก่อนหน้า</button><span class="sub" id="contactPageLabel">หน้า 1</span><button id="contactNext" type="button">ถัดไป →</button>
+  </div>
+ </div>
 </section>
 <section class="dashboard-section">
  <div class="section-heading"><span class="section-number">04</span><div><h2>อุปกรณ์ที่ใช้เข้าชม</h2><p>มือถือ คอมพิวเตอร์ และแท็บเล็ต</p></div></div>
@@ -181,6 +189,9 @@ const siteSort=(a,b)=>siteOrder.indexOf(a.display_name)-siteOrder.indexOf(b.disp
 const sourceName=s=>{if(s==='direct')return 'ไม่พบข้อมูลต้นทาง';if(s==='todsapol-art.github.io')return 'เว็บไซต์ในเครือ Todsapol (ไม่ทราบหน้า)';const map={'/':'Todsapol Home','/todsapol-website':'Todsapol Website','/todsapol-service':'Todsapol Service','/pao-barber':'Pao the Barber'};const m=String(s||'').match(/^todsapol-art\.github\.io(\/[^?#]*)?/);if(m)return 'เว็บไซต์ในเครือ · '+(map[(m[1]||'/').replace(/\/+$/,'')]||((m[1]||'/').replace(/\/+$/,'')||'หน้าแรก'));return s;};
 const dateName=s=>new Date(s+'T00:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
 let sites=[];
+let contactHistoryPage=1;
+const CONTACT_PAGE_SIZE=10;
+let contactHistoryRows=[];
 function message(t,e=false){$('status').textContent=t;$('status').classList.toggle('error',e)}
 let cooldownInterval=null;
 function startSendCooldown(until,label){
@@ -251,6 +262,20 @@ function renderBars(target,items,kind){
  $(target).innerHTML=items.length?items.map(x=>{const raw=kind==='device'?deviceName(x.device):sourceName(x.source);return '<div class="barrow"><span title="'+safe(raw)+'">'+safe(raw)+'</span><span class="bar"><i style="width:'+(Number(x.views||0)/max*100)+'%"></i></span><b>'+fmt(x.views)+'</b></div>'}).join(''):'<div class="sub">ยังไม่มีข้อมูลในช่วงเวลานี้</div>';
  if(kind==='source')$(target).insertAdjacentHTML('beforeend','<div class="muted-small" style="margin-top:10px">หมายเหตุ: “ไม่พบข้อมูลต้นทาง” รวมทั้งการเข้าโดยตรงและการเปิดผ่านแอป/เบราว์เซอร์ที่ไม่ส่ง Referrer จึงแยกสาเหตุจริงย้อนหลังไม่ได้</div>');
 }
+function renderContactHistory(){
+ const total=contactHistoryRows.length;
+ const pages=Math.max(1,Math.ceil(total/CONTACT_PAGE_SIZE));
+ contactHistoryPage=Math.min(Math.max(1,contactHistoryPage),pages);
+ const from=(contactHistoryPage-1)*CONTACT_PAGE_SIZE;
+ const rows=contactHistoryRows.slice(from,from+CONTACT_PAGE_SIZE);
+ $('contactPageInfo').textContent=total?('ทั้งหมด '+fmt(total)+' รายการ'):'0 รายการ';
+ $('contactPageLabel').textContent='หน้า '+fmt(contactHistoryPage)+' / '+fmt(pages);
+ $('contactPrev').disabled=contactHistoryPage<=1;
+ $('contactNext').disabled=contactHistoryPage>=pages;
+ $('contactRecent').innerHTML=rows.length?'<table><thead><tr><th>วันที่</th><th>เวลา</th><th>เว็บไซต์</th><th>ช่องทาง</th></tr></thead><tbody>'+rows.map(x=>{const d=new Date(x.created_at);return '<tr><td>'+d.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric'})+'</td><td>'+d.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' น.</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+safe(x.label)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีประวัติการคลิกช่องทางติดต่อในช่วงเวลานี้</div>';
+}
+$('contactPrev').addEventListener('click',()=>{if(contactHistoryPage>1){contactHistoryPage--;renderContactHistory()}});
+$('contactNext').addEventListener('click',()=>{if(contactHistoryPage<Math.ceil(contactHistoryRows.length/CONTACT_PAGE_SIZE)){contactHistoryPage++;renderContactHistory()}});
 function renderDaily(items){
  const data=items||[],max=Math.max(1,...data.map(x=>Number(x.views||0)));
  $('daily').innerHTML=data.length?data.map(x=>'<div class="day" title="'+dateName(x.day)+' · '+fmt(x.views)+' ครั้ง"><b style="font-size:10px">'+fmt(x.views)+'</b><i style="height:'+Math.max(3,Number(x.views||0)/max*78)+'px"></i><small>'+dateName(x.day)+'</small></div>').join(''):'<div class="sub">ยังไม่มีข้อมูลรายวัน</div>';
@@ -291,9 +316,10 @@ async function load(){
   const images=behavior?.images||[];
   $('popularImages').innerHTML=images.length?'<table><thead><tr><th>ชื่อ/คำอธิบายภาพ</th><th>คลิก</th></tr></thead><tbody>'+images.map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'<div>'+safe(x.label)+'</div>'+(x.target?'<div class="muted-small">'+safe(x.target)+'</div>':'')+'</td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกภาพ</div>';
   const contacts=behavior?.contacts||[];
-  $('contactActions').innerHTML=contacts.length?'<table><thead><tr><th>ปุ่ม/ช่องทาง</th><th>คลิก</th></tr></thead><tbody>'+contacts.map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'<div>'+safe(x.label)+'</div>'+(x.target?'<div class="muted-small">'+safe(x.target)+'</div>':'')+'</td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกปุ่มติดต่อ</div>';
-  const contactRecent=behavior?.recent_contacts||[];
-  $('contactRecent').innerHTML=contactRecent.length?'<table><thead><tr><th>วันที่</th><th>เวลา</th><th>เว็บไซต์</th><th>หน้าที่คลิก</th><th>ช่องทาง</th><th>ปลายทาง</th></tr></thead><tbody>'+contactRecent.map(x=>{const d=new Date(x.created_at);return '<tr><td>'+d.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric'})+'</td><td>'+d.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' น.</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+safe(x.page_path)+'</td><td>'+safe(x.label)+'</td><td>'+safe(x.target||'—')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีประวัติการคลิกในช่วงเวลานี้</div>';
+  $('contactActions').innerHTML=contacts.length?'<table><thead><tr><th>เว็บไซต์ / ช่องทาง</th><th>จำนวนคลิก</th></tr></thead><tbody>'+contacts.map(x=>'<tr><td>'+safe(siteDisplayName(x.display_name))+'<div>'+safe(x.label)+'</div></td><td>'+fmt(x.clicks)+'</td></tr>').join('')+'</tbody></table>':'<div class="sub">ยังไม่มีการคลิกช่องทางติดต่อในช่วงเวลานี้</div>';
+  contactHistoryRows=behavior?.recent_contacts||[];
+  contactHistoryPage=1;
+  renderContactHistory();
   $('interestSummary').innerHTML='<div class="barrow"><span class="interest-high">สนใจสูง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.high_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.high_interest)+'</b></div><div class="barrow"><span class="interest-medium">สนใจปานกลาง</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.medium_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.medium_interest)+'</b></div><div class="barrow"><span class="interest-low">สัญญาณต่ำ</span><span class="bar"><i style="width:'+Math.min(100,Number(bt.low_interest||0)/Math.max(1,Number(bt.tracked_sessions||0))*100)+'%"></i></span><b>'+fmt(bt.low_interest)+'</b></div><div class="sub">เซสชันรายเว็บไซต์ที่มีข้อมูลพฤติกรรม: '+fmt(bt.tracked_sessions)+' · ยังไม่มีข้อมูลพอ: '+fmt(bt.untracked_sessions)+'</div>';
   const behaviorSessions=behavior?.recent_sessions||[];
   $('behaviorSessions').innerHTML=behaviorSessions.length?'<table><thead><tr><th>เวลา</th><th>เว็บไซต์</th><th>เวลาใช้งาน</th><th>หน้า</th><th>ภาพ</th><th>เลื่อน</th><th>ติดต่อ</th><th>ระดับ</th></tr></thead><tbody>'+behaviorSessions.map(x=>{const hasData=Number(x.duration_seconds||0)>0||Number(x.max_scroll_percent||0)>0||Number(x.image_clicks||0)>0||Number(x.contact_clicks||0)>0;const level=!hasData?'ข้อมูลยังไม่พอ':x.interest_level==='high'?'สนใจสูง':x.interest_level==='medium'?'สนใจปานกลาง':x.interest_level==='untracked'?'ข้อมูลยังไม่พอ':'สัญญาณต่ำ';const cls=x.interest_level==='high'?'interest-high':x.interest_level==='medium'?'interest-medium':'interest-low';return '<tr><td>'+new Date(x.started_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+'</td><td>'+safe(siteDisplayName(x.display_name))+'</td><td>'+durationLabel(x.duration_seconds)+'</td><td>'+fmt(x.page_views)+'</td><td>'+fmt(x.image_clicks)+'</td><td>'+fmt(x.max_scroll_percent)+'%</td><td>'+fmt(x.contact_clicks)+'</td><td class="'+cls+'">'+level+'</td></tr>'}).join('')+'</tbody></table>':'<div class="sub">ยังไม่มีข้อมูลเซสชันในช่วงเวลานี้</div>';
